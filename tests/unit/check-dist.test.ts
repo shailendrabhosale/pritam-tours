@@ -92,6 +92,16 @@ Header set Cross-Origin-Opener-Policy "same-origin"
     expect(run({ ...good, ...api, 'api/_lib/Config.php': '<?php' }).out).toContain('check-dist: OK');
   });
 
+  it('ignores Composer metadata hosts inside api/_lib/vendor (never served)', () => {
+    const api = {
+      'api/.htaccess': readFileSync('public/api/.htaccess', 'utf8'),
+      'api/_lib/.htaccess': readFileSync('public/api/_lib/.htaccess', 'utf8'),
+      'api/_lib/vendor/phpmailer/phpmailer/composer.json': '{"homepage":"https://github.com/PHPMailer/PHPMailer"}',
+    };
+    expect(run({ ...good, ...api }).out).toContain('check-dist: OK');
+    expect(run({ ...good, ...api, 'api/x.json': '{"u":"https://github.com/x"}' }).out).toContain('external host "github.com"');
+  });
+
   it('fails a production build that ships the Turnstile test site key, and only that one', () => {
     const withKey = { ...good, 'index.html': page('/', '<main id="top"><form data-sitekey="1x00000000000000000000AA"></form></main>') };
     const prod = run(withKey, { SITE_ENV: 'production' });

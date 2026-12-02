@@ -115,8 +115,10 @@ for (const u of [catalog.business.gbpUrl, catalog.business.mapsUrl, ...catalog.b
   if (u) allowedHosts.add(new URL(u).host);
 }
 // api/_lib/catalog.json is the PHP side's copy of src/data/catalog.json: never served (deny-all .htaccess) and
-// byte-identical by test, so its brand origin isn't a reference from the built site.
-for (const f of files.filter((f) => /\.(html|css|js|mjs|xml|txt|json|svg|webmanifest)$/.test(f) && rel(f) !== 'api/_lib/catalog.json')) {
+// byte-identical by test, so its brand origin isn't a reference from the built site. Likewise api/_lib/vendor/
+// (Composer metadata names GitHub and Packagist): it sits under the same deny-all and is never served.
+const notServed = (r) => r === 'api/_lib/catalog.json' || r.startsWith('api/_lib/vendor/');
+for (const f of files.filter((f) => /\.(html|css|js|mjs|xml|txt|json|svg|webmanifest)$/.test(f) && !notServed(rel(f)))) {
   const r = rel(f);
   // CSS comments (e.g. Tailwind's license banner) are not references.
   const raw = readFileSync(f, 'utf8');
