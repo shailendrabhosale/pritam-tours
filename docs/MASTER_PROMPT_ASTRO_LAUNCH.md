@@ -1,5 +1,7 @@
 # Pritam Tours and Travels — Master Build Prompt (Launch v1.1, Astro + PHP on Hostinger Single)
 
+> **v1.2 (2026-12-02):** checked against the purchased plan and current releases: Astro 7, Node 24, TypeScript 6, PHP 8.5; §3 rows marked ✔ are observed facts (full record in `docs/ENVIRONMENT.md`); the mailbox is a trial ending 2027-01-01 and won't be paid for, so lead emails go through Gmail SMTP; the site was switched to PHP 8.5 with `expose_php` Off and `log_errors` On. Merged the other Phase 0 session's findings: Force HTTPS and the CDN are on, email DNS already exists, and the domain is registered at Hostinger.
+
 > **v1.1 (2026-12-01):** merged the royalcabs.co.in teardown deltas D1–D15 (handoff, message format, placement tags, vehicle/package CTAs, FAQ, mobile form-first, 3-button bar, trust strip, GBP block, routes without fares, non-goals, /terms/, link-integrity gate). The source analysis is `docs/COMPETITOR_TEARDOWN_ROYALCABS.md`; copy it into the new repo's `docs/`.
 
 > **How to use:** create the new repo in WSL (`~/projects/pritamtours`, see §12), save this file as `docs/MASTER_PROMPT.md`, start Claude Code there and say: *"Read docs/MASTER_PROMPT.md and run Phase 0."*
@@ -97,24 +99,28 @@ Slug = lowercase name with non-alphanumerics replaced by `-` (`north-goa`). Card
 
 ## 3. Hosting constraints (Hostinger Single) — verify every row in Phase 0
 
-These come from Hostinger's India pricing comparison table as of 2026-12-01. The plan cards and the comparison table disagree on some rows, so **the hPanel of the purchased plan is the real source**. Record what you observe in `docs/ENVIRONMENT.md`.
+These first came from Hostinger's India pricing comparison table as of 2026-12-01. **Rows marked ✔ were observed on the purchased plan on 2026-12-02** (hPanel Plan details + read-only Hostinger API; full record in `docs/ENVIRONMENT.md`). The hPanel of the purchased plan is the real source for the rest.
 
 | Item | Expected on Single | What it means for this build |
 |---|---|---|
-| Runtime | Static files + PHP 8.x + MySQL/MariaDB. No Node runtime, no Java. | Everything builds in CI. Only `dist/` is uploaded. |
+| Plan ✔ | `hostinger_starter_v6` (Single): 1 website · 1 CPU · 1024 MB RAM · 40 max processes · 100 GB bandwidth/month · server in India, backups stored in Singapore | Static pages keep CPU/RAM use near zero. 100 GB/month is ample at ~150 KB per page view. Mention the Singapore backup location in `/privacy/` (§10). |
+| Runtime ✔ | Static files + PHP 8.x + MySQL/MariaDB. Hostinger also offers **Node.js web apps** (Node 18/20/22/24; Astro, Next.js and others), but we don't use them. No Java. | Everything builds in CI and only `dist/` is uploaded. A Node app would take the plan's only website slot and compete for 1 GB RAM, and the PHP endpoint already covers the backend. Pin Node 24 (§5) so a Hostinger Node build stays possible as a fallback. |
 | SSH | **Not included** | No `composer`, no migrations and no scripts on the server. Vendor PHP dependencies in CI. Apply SQL through phpMyAdmin import. |
-| FTP accounts | 1 | Deploy with FTPS using that account (§14). |
-| Git deploy | Included (hPanel → Advanced → Git, GitHub OAuth, auto-deploy on push) | Fallback deploy path only. It pulls a branch as-is and does not build. |
-| MySQL | 2 databases · max 25 user connections · 3 GB each | One database for prod, one for staging. One non-persistent PDO connection per request, closed early. |
-| PHP workers | 20 | Fine. Keep requests short and do the email after the response is finished (§8). |
+| FTP accounts ✔ | 1 · host `pritamtours.in` · upload path `public_html` (FTPS still to verify) | Deploy with FTPS using that account (§14). |
+| Git deploy | Included (hPanel → Advanced → Git, GitHub OAuth, auto-deploy on push) | Fallback deploy path only. It pulls a branch as-is, but **runs `composer install` if the branch has a `composer.json`**: keep `composer.json` out of the `deploy` branch (§14). |
+| MySQL | 2 databases · max 25 user connections · 3 GB each (**none created yet**, 2026-12-02) | One database for prod, one for staging. One non-persistent PDO connection per request, closed early. |
+| PHP ✔ | **8.5.13** (switched from 8.3 on 2026-12-02). `intl`, `mbstring`, `pdo_mysql` (`nd_pdo_mysql`), `curl`, `openssl`, `json` enabled. `open_basedir` empty. `date.timezone` UTC. `expose_php` **Off**, `log_errors` **On**. `proc_open`, `popen`, `exec` disabled. | Pin CI to PHP 8.5. hPanel resets extensions and options on any version change, so re-check them after one. PHPMailer's SMTP needs none of the disabled functions. |
+| PHP workers ✔ | 20 | Fine. Keep requests short and do the email after the response is finished (§8). |
 | Cron | Unlimited | Email retry and data purge (§8.6). |
-| Storage / inodes | 10 GB / 200,000 | Never upload `node_modules`. Prune stale hashed assets (§14). |
-| Subdomains | 2 (expected) | `staging.pritamtours.in` behind basic auth. |
-| Mailbox | **Unclear: the plan card says free mailbox, the comparison table says not included** | Phase 0 must confirm. If there is no mailbox, follow the fallback in §8.5. |
-| CDN | Free CDN listed | Check whether it is on, what it does to `REMOTE_ADDR`, `HTTPS` and HTML caching, and how to purge it. |
+| Storage / inodes ✔ | 10 GB / 200,000 | Never upload `node_modules`. Prune stale hashed assets (§14). |
+| Subdomains | 2 (expected; **none created yet**) | `staging.pritamtours.in` behind basic auth. |
+| Mailbox ✔ | **A Starter Business Email _free trial_**: 1 mailbox, **expires 2027-01-01**. **Decided 2026-12-02: it will not be paid for.** | Don't build on it. Lead emails go through Gmail SMTP with an app password (§8.5). |
+| Domain and DNS ✔ | Registered at Hostinger (expires 2027-12-01). Nameservers `orbit.dns-parking.com` / `horizon.dns-parking.com` (Hostinger's). SPF, DKIM (`hostingermail-a/b/c`), DMARC (`p=none`) and MX records already exist. | DNS is managed in hPanel. The mail records point at the Hostinger trial, so after 2027-01-01 mail to `@pritamtours.in` bounces. That's harmless while the site publishes no such address, and lead emails don't depend on it (§8.5). |
+| SSL / Force HTTPS ✔ | Lifetime Hostinger certificate, active. Force HTTPS is **on**. | Do not add a second HTTPS redirect in `.htaccess` (it can loop behind the CDN). |
+| CDN ✔ | **On** (apex ALIAS and `www` CNAME point to `*.cdn.hstgr.net`) | Still check what it does to `REMOTE_ADDR` (which header carries the client IP for the rate limiter, §8.3) and HTML caching, and how to purge it. |
 | Web server | LiteSpeed (Apache-compatible `.htaccess`) | Headers, redirects and deny rules go in `.htaccess`. Verify each with curl on staging. |
 
-Also confirm in Phase 0: the PHP versions offered, and which extensions are loaded (`pdo_mysql`, `mbstring`, `intl`, `curl`, `openssl`, `json`); the DB engine and version (`SELECT VERSION()`: MariaDB or MySQL decides some SQL syntax); the DB host (usually `localhost`); the absolute document root (expected `/home/uXXXX/domains/pritamtours.in/public_html`); whether PHP can read the parent folder (`open_basedir`); the FTP host, root path and FTPS support; the PHP binary path used by hPanel cron; and whether hPanel's "Force HTTPS" toggle exists. Use a temporary `diag-<random>.php` that prints only these non-sensitive facts, and **delete it the same session**.
+Already confirmed on 2026-12-02 (see `docs/ENVIRONMENT.md`): the PHP versions and extensions, the document root (`/home/<ftp-user>/domains/pritamtours.in/public_html`, where `<ftp-user>` is the FTP username shown in hPanel), and that PHP can read the parent folder (`open_basedir` empty). Still confirm in Phase 0: the DB engine and version (`SELECT VERSION()`: MariaDB or MySQL decides some SQL syntax); the DB host (usually `localhost`); FTPS support; the PHP binary path used by hPanel cron; and the client-IP header the CDN passes. Use a temporary `diag-<random>.php` that prints only these non-sensitive facts, and **delete it the same session**.
 
 ---
 
@@ -144,7 +150,7 @@ Browser: static HTML/CSS (Astro) + one vanilla-TS island (≈10 KB)
 
 | Decision | Why | Rejected alternative / trade-off |
 |---|---|---|
-| Astro 6 static output + Tailwind CSS v4 (`@tailwindcss/vite`) | Ships almost no JS, gives component-based design with no server runtime, fits Single. | Next.js SSR, Express and Spring Boot cannot run on Single. WordPress is heavier and slower, and plugins add attack surface. |
+| Astro 7 static output + Tailwind CSS v4 (`@tailwindcss/vite`) | Ships almost no JS, gives component-based design with no server runtime, fits Single. | Hostinger's Node.js web apps (Astro SSR, Next.js, Express) would run on Single, but they would take the only website slot and share 1 GB RAM / 40 processes for no benefit to a mostly static site. Spring Boot cannot run here. WordPress is heavier and slower, and plugins add attack surface. |
 | One vanilla-TS island for the form | It is one form. React or Preact would be dead weight. | Framework islands add 30–45 KB for no benefit. |
 | **`wa.me` prefilled link for launch** | Free, needs no Meta approval, and the message arrives from the customer's own number so the owner can reply directly. | WhatsApp Cloud API needs Meta Business verification, an approved template (no free-form messages outside the 24-hour window) and usually a separate sending number. It is a later swap behind a `LeadNotifier` interface (§17). |
 | **Fire-and-forget save + synchronous `window.open(_blank)` with a `location.href` fallback** (owner-specified save; open pattern from D1) | Popup blockers allow `window.open()` only when it runs synchronously inside the user's tap, so never after an `await`, timer or promise callback. Opening a new tab keeps our page alive on desktop, so the save acknowledgement, outbox cleanup and fallback link still work. If the popup is blocked (`null`), same-tab `location.href` still hands off. `keepalive` lets the POST finish even if the page unloads. | **Honest consequence:** the save is *dispatched* before the handoff, not *confirmed*. Server-only rejections are invisible to the customer. Mitigations: an exact client/server rule mirror (§7.4), a localStorage outbox with idempotent retry (§9.4), a `Ref` in the WhatsApp text so the owner can reconcile, and an email fallback when the DB fails (§8.4). The handoff never waits on the save (§9.3). |
@@ -165,11 +171,11 @@ Browser: static HTML/CSS (Astro) + one vanilla-TS island (≈10 KB)
 
 ## 5. Stack and versions (pin exact versions in lockfiles)
 
-- **Node:** ≥ 22.12 (Astro 6 requirement). Use the current Active LTS via nvm, pinned in `.nvmrc` and in CI.
-- **Front end:** `astro@6`, `@tailwindcss/vite` + `tailwindcss@4`, `@astrojs/sitemap`, `@astrojs/check`, `typescript` (strict).
-- **Fonts:** Astro 6 Fonts API with self-hosted output (no runtime Google requests). Proposed pairing: **Baloo 2** (headings, 700/800) and **Mukta** (body, 400/600). Both have Devanagari coverage for a later Marathi/Hindi version. Latin subset at launch, `font-display: swap`, metric-matched fallbacks. Confirm the config syntax against the current Astro docs.
+- **Node:** **24.x**, pinned in `.nvmrc` and in CI. Astro 7 needs ≥ 22.23.4. Node 26 is now the Active LTS, but Hostinger's Node runtime stops at 24.x, and 24 keeps a Hostinger-side build possible as a fallback. Node 22 reaches end of life in April 2027.
+- **Front end:** `astro@7`, `@tailwindcss/vite` + `tailwindcss@4`, `@astrojs/sitemap`, `@astrojs/check`, `typescript@6` (strict). **Do not take TypeScript 7:** `@astrojs/check` supports only TypeScript 5 or 6. (Latest versions checked on 2026-12-02: astro 7.4.14, tailwindcss 4.3.5, @astrojs/sitemap 3.7.7, @astrojs/check 0.9.12.)
+- **Fonts:** Astro Fonts API with self-hosted output (no runtime Google requests). Proposed pairing: **Baloo 2** (headings, 700/800) and **Mukta** (body, 400/600). Both have Devanagari coverage for a later Marathi/Hindi version. Latin subset at launch, `font-display: swap`, metric-matched fallbacks. Confirm the config syntax against the current Astro docs.
 - **Tests:** `vitest`, `@playwright/test`, `@axe-core/playwright`, `@lhci/cli`.
-- **PHP:** match the newest 8.x minor that hPanel offers (≥ 8.2), and use the same minor in CI. Composer runtime dependency: `phpmailer/phpmailer`. Dev: `phpunit/phpunit`, `phpstan/phpstan` (level 8).
+- **PHP:** **8.5**, the newest minor hPanel offers. The site runs 8.5.13 since 2026-12-02. Use the same minor in CI. Composer runtime dependency: `phpmailer/phpmailer` (7.x). Dev: `phpunit/phpunit` (13.x, which needs PHP ≥ 8.4.1), `phpstan/phpstan` (level 8).
 - **DB:** whatever Phase 0 reports (MariaDB or MySQL and version). The CI service image must match it.
 - **Not allowed:** React/Vue/Svelte, jQuery, any CSS framework besides Tailwind, analytics that set cookies, Google Fonts at runtime, CDN-hosted JS except Turnstile, any Node or Java backend, WordPress, and Hostinger's AI site builders (the bundled Hostinger Credits are irrelevant to this stack).
 - **Explicit non-goals (D13):** timed or exit-intent popups and modals · duplicated form instances · GSAP, Three.js/WebGL, jQuery, jQuery UI, Bootstrap, Font Awesome, mega-menu plugins · hardcoded star ratings or review counts · fare tables or "starting ₹X/km" copy · a back-to-top button (the sticky action bar covers navigation) · a blog at launch.
@@ -182,7 +188,7 @@ Browser: static HTML/CSS (Astro) + one vanilla-TS island (≈10 KB)
 | Route | Content |
 |---|---|
 | `/` | **Header** (logo, nav: Services · Destinations · Vehicles · FAQ · Contact, call link, "WhatsApp us" link tagged `header`) → **Hero** (compact below 640 px, D8) → **Enquiry form** → **Trust strip** (D10) → **Services** (3 trip types; each CTA preselects its tab) → **Destinations grid** (17 cards; "Plan this trip" selects One Way, fills the destination, scrolls to the form and focuses Pickup) → **Popular routes** chips (D12, rendered only when `catalog.routes` is non-empty) → **Vehicle category cards** (D5) → **Packages** (D6, hidden while the list is empty) → **How it works** (1. share your trip → 2. WhatsApp opens with it ready → 3. we reply with a personalised quote) → **FAQ** (D7) → **Google Business Profile block** (D11, only when `gbpUrl` is set) → **Contact band** (tap-to-call, WhatsApp tagged `contact`) → **Footer** (disclaimer, Privacy, Terms, social links only if set, © year) → **Sticky mobile bar** (D9). |
-| `/privacy/` | What is collected, why, where it is stored, retention, the short on-device outbox hold, how to request deletion (WhatsApp or phone), and that IPs are hashed. Draft only; the owner must approve. Not legal advice. |
+| `/privacy/` | What is collected, why, where it is stored (server in India; Hostinger keeps backups in Singapore), retention, the short on-device outbox hold, how to request deletion (WhatsApp or phone), and that IPs are hashed. Draft only; the owner must approve. Not legal advice. |
 | `/terms/` | **D14.** Short and owner-approved: the site takes enquiries only, a WhatsApp enquiry is not a booking, quotes and vehicle availability are confirmed directly with the owner, and the site states no fares. Linked from the footer and the form note. Draft only; not legal advice. |
 | `/404.html` | Branded, with links home and to the form. |
 | `/destinations/<slug>/` | **Built only when `catalog.destinations[i].page === true`**, which requires owner-approved unique copy of ≥ 150 words. Default is false for all, so none are built at launch. This avoids thin or doorway pages. |
@@ -315,9 +321,9 @@ Every response sets `Content-Type: application/json; charset=utf-8`, `Cache-Cont
 - Per-mobile email throttle: if the same mobile has more than 3 enquiries in 24 h, store the lead but set `email_status='skipped'`, so a spammer cannot flood the owner's inbox.
 
 ### 8.5 Owner email (backup channel)
-- PHPMailer over SMTP to the owner's notification address (owner input). Use Hostinger mailbox settings from hPanel (typically `smtp.hostinger.com`, 465/SSL; confirm in Phase 0). From is `enquiries@pritamtours.in`. Set up SPF, DKIM and DMARC in DNS (hPanel can add them).
+- PHPMailer over SMTP to the owner's notification address (owner input). **Decided 2026-12-02: the Hostinger mailbox trial won't be paid for, so use Gmail SMTP** (`smtp.gmail.com`, 465/SSL or 587/STARTTLS) with an app password. That needs 2-Step Verification on the sending Google account. The From address is that Gmail account; Gmail rewrites any other From, so don't use `enquiries@pritamtours.in`. Keep the app password only in `config.php` outside the web root (§8.1). Phase 0 checks that Hostinger allows outbound connections to `smtp.gmail.com`.
 - Subject comes **only** from whitelisted values and the ref: `New enquiry PT-1A2B3C4D · One Way · 05 Dec`. User input never goes into headers. The body is plain text with every field, plus `Source: <cta>` so the owner sees which button produced the lead.
-- **If Phase 0 finds no mailbox on Single:** the fallback order is (a) the owner's Gmail SMTP with an app password, (b) PHP `mail()` (poor deliverability; last resort). Record the choice in DECISIONS.
+- **If Gmail SMTP is blocked from the server:** fall back to PHP `mail()` (poor deliverability; last resort). Record the final choice in DECISIONS.
 
 ### 8.6 Cron (hPanel → Cron Jobs; use the PHP path Phase 0 recorded)
 - `retry-email.php` every 15 min: rows with `email_status='failed'` and `email_attempts < 3`, created in the last 48 h.
@@ -432,7 +438,7 @@ localStorage key `pt_outbox_v1`, holding at most 3 items, each ≤ 24 h old (exp
 | JS disabled | `<noscript>` with tap-to-call + `wa.me/917083184709?text=` generic greeting |
 | Very long Devanagari input | §7.3 cap and trim; the full text is in the DB |
 | Bidi or zero-width spoofing in names | Stripped (§7.2) |
-| www / http | hPanel "Force HTTPS" toggle (verify; a `.htaccess` HTTPS redirect behind a TLS-terminating CDN can loop) + `.htaccess` www → apex 301 |
+| www / http | hPanel "Force HTTPS" toggle (on, observed 2026-12-02; no `.htaccess` HTTPS redirect, which can loop behind the TLS-terminating CDN) + `.htaccess` www → apex 301 |
 | Direct "WhatsApp us" links (header, cards, FAQ, footer, mobile bar) | Placement-tagged greeting (§7.3a). They bypass the DB by design (a direct chat, not a form lead), and the tag tells the owner where the chat came from. Document this in OWNER_GUIDE. |
 | Prefill CTA clicked after the user has typed | `prefillForm` overwrites only the CTA's own target field, and warns visibly when it changes the trip type |
 | Sticky bar covering content or the iOS home indicator | Body bottom padding = bar height + `env(safe-area-inset-bottom)`; the bar hides while the form is in view |
@@ -448,8 +454,8 @@ localStorage key `pt_outbox_v1`, holding at most 3 items, each ≤ 24 h old (exp
 - **Footer legal and social:** Privacy and Terms always (both must resolve, D15). Social icons only for URLs set in `catalog.business.social`. No developer credit.
 - `@astrojs/sitemap` (`site` set per environment). `robots.txt` from an endpoint: prod allows all and lists the sitemap; staging uses `Disallow: /` plus an `X-Robots-Tag: noindex` header.
 - **Privacy notice by the submit button:** "Your details are saved to answer this enquiry. See our Privacy note and Terms." (draft for the owner to approve; both links resolve). Whether to add an explicit consent checkbox under India's DPDP Act 2023 is an owner decision; record it in OPEN_QUESTIONS. No analytics at launch.
-- **CSP:** Astro 6 `security.csp` emits a per-page `<meta>` CSP with hashes for Astro's scripts and styles. Configure `scriptDirective.resources: ["'self'", "https://challenges.cloudflare.com"]` and `directives: ["default-src 'self'", "img-src 'self' data:", "font-src 'self'", "connect-src 'self'", "frame-src https://challenges.cloudflare.com", "form-action 'self'", "base-uri 'self'", "object-src 'none'", "upgrade-insecure-requests"]`. Check Turnstile's needs against Cloudflare's CSP reference page. `frame-ancestors` is ignored in `<meta>`, so set it as a header.
-- **`public/.htaccess`** (verify each line on staging with `curl -I`): `Options -Indexes` · `ErrorDocument 404 /404.html` · www → apex 301 · `Header always set` for HSTS (**ramp:** `max-age=300` at launch → 86400 after a week → 31536000 after a month; no `includeSubDomains` or preload yet), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()`, `Content-Security-Policy: frame-ancestors 'none'` (header CSP and meta CSP intersect, so they don't conflict), `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy: same-origin-allow-popups` (not `same-origin`: we open the wa.me popup ourselves, §9.3) · `Header unset X-Powered-By` (`expose_php` can't be set from `.user.ini`) · `Cache-Control: no-cache` for `*.html`; deny dotfiles, `*.md`, `*.sql`, `composer.*`. `public/_astro/.htaccess` sets `Cache-Control: public, max-age=31536000, immutable`. Check LiteSpeed's compression (gzip/br) with curl.
+- **CSP:** Astro's `security.csp` (introduced in Astro 6; confirm the option names in the Astro 7 docs) emits a per-page `<meta>` CSP with hashes for Astro's scripts and styles. Configure `scriptDirective.resources: ["'self'", "https://challenges.cloudflare.com"]` and `directives: ["default-src 'self'", "img-src 'self' data:", "font-src 'self'", "connect-src 'self'", "frame-src https://challenges.cloudflare.com", "form-action 'self'", "base-uri 'self'", "object-src 'none'", "upgrade-insecure-requests"]`. Check Turnstile's needs against Cloudflare's CSP reference page. `frame-ancestors` is ignored in `<meta>`, so set it as a header.
+- **`public/.htaccess`** (verify each line on staging with `curl -I`): `Options -Indexes` · `ErrorDocument 404 /404.html` · www → apex 301 · `Header always set` for HSTS (**ramp:** `max-age=300` at launch → 86400 after a week → 31536000 after a month; no `includeSubDomains` or preload yet), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()`, `Content-Security-Policy: frame-ancestors 'none'` (header CSP and meta CSP intersect, so they don't conflict), `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy: same-origin-allow-popups` (not `same-origin`: we open the wa.me popup ourselves, §9.3) · `Header unset X-Powered-By` (belt and braces: `expose_php` is already Off in hPanel → PHP Configuration, set 2026-12-02) · `Cache-Control: no-cache` for `*.html`; deny dotfiles, `*.md`, `*.sql`, `composer.*`. `public/_astro/.htaccess` sets `Cache-Control: public, max-age=31536000, immutable`. Check LiteSpeed's compression (gzip/br) with curl.
 
 ---
 
@@ -500,9 +506,10 @@ Keep the repo on the **WSL ext4 filesystem** (`~/projects/pritamtours`), not `/m
 
 ```bash
 # Node (nvm; install nvm per its README first)
-nvm install --lts && nvm use --lts && node -v          # must be ≥ 22.12
-# PHP matching hPanel's minor (24.04 ships 8.3; use ppa:ondrej/php for others)
-sudo apt update && sudo apt install -y php8.3-cli php8.3-mysql php8.3-mbstring php8.3-intl php8.3-curl php8.3-xml unzip
+nvm install 24 && nvm use 24 && node -v               # 24.x (matches .nvmrc; not --lts, which now gives 26)
+# PHP matching hPanel's minor: 8.5 (24.04 ships 8.3, so add ppa:ondrej/php first)
+sudo add-apt-repository -y ppa:ondrej/php
+sudo apt update && sudo apt install -y php8.5-cli php8.5-mysql php8.5-mbstring php8.5-intl php8.5-curl php8.5-xml unzip
 # Composer: official installer with checksum verification (getcomposer.org/download)
 # DB matching Phase 0 (example: MariaDB 11) via Docker Desktop
 docker run -d --name pt-db -p 3306:3306 -e MARIADB_ROOT_PASSWORD=devroot -e MARIADB_DATABASE=pritam mariadb:11
@@ -584,7 +591,7 @@ Pin third-party actions to commit SHAs. The FTP password is the main hosting cre
 ## 16. Owner inputs (ask; launch defaults in brackets)
 
 1. Owner notification email address for lead emails. [none → email disabled, DB + WhatsApp only]
-2. Does a mailbox exist on the purchased plan (`enquiries@pritamtours.in`)? [§8.5 fallback]
+2. ~~Will you pay for the `@pritamtours.in` mailbox after its trial ends on 2027-01-01?~~ Answered 2026-12-02: no. Lead emails use Gmail SMTP (§8.5). Still needed: which Gmail account sends them, and an app password created on it.
 3. Service area and the pickup-city list (unlocks `pickupCity`, `areaServed` and route pages). [free-text pickup only]
 4. Confirm the 17 destinations and their descriptions. Approved long copy unlocks the destination pages. [cards shown with neutral copy; no pages]
 5. Package list (id, name, optional summary and duration, no prices). [section hidden]
@@ -592,7 +599,7 @@ Pin third-party actions to commit SHAs. The FTP password is the main hosting cre
 7. Privacy text, retention period, and the consent-checkbox decision. [draft text, 365 days, notice only]
 8. Keep the optional vehicle-preference field? [yes, default "Suggest a vehicle for me"]
 9. Address, hours and Google Business Profile (most local "cab" searches come through GBP). [not shown]
-10. Where `pritamtours.in` is registered and where its DNS is managed. [Phase 0 finds out]
+10. ~~Where `pritamtours.in` is registered and where its DNS is managed.~~ Answered 2026-12-02: both at Hostinger; the domain expires 2027-12-01 (renewal is the owner's to arrange).
 11. Which services do you actually offer beyond one-way / round trip / sightseeing: outstation, airport transfer, local hourly rental, corporate? [only the 3 confirmed trip types]
 12. Are any of these true and safe to publish: 24/7 availability, verified drivers, clean or AC vehicles, a typical reply time? Each one you confirm becomes a trust-strip item or an FAQ answer. [none shown; the "How soon will you reply?" FAQ stays hidden]
 13. Luggage capacity per vehicle category, if you want it shown. [not shown]
