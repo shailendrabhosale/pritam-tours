@@ -1,6 +1,6 @@
 # Pritam Tours and Travels — Master Build Prompt (Launch v1.1, Astro + PHP on Hostinger Single)
 
-> **v1.2 (2026-12-02):** checked against the purchased plan and current releases: Astro 7, Node 24, TypeScript 6, PHP 8.5; §3 rows marked ✔ are observed facts (full record in `docs/ENVIRONMENT.md`); the mailbox is a trial ending 2027-01-01.
+> **v1.2 (2026-12-02):** checked against the purchased plan and current releases: Astro 7, Node 24, TypeScript 6, PHP 8.5; §3 rows marked ✔ are observed facts (full record in `docs/ENVIRONMENT.md`); the mailbox is a trial ending 2027-01-01. Merged the other Phase 0 session's findings: Force HTTPS and the CDN are on, email DNS already exists, and the domain is registered at Hostinger.
 
 > **v1.1 (2026-12-01):** merged the royalcabs.co.in teardown deltas D1–D15 (handoff, message format, placement tags, vehicle/package CTAs, FAQ, mobile form-first, 3-button bar, trust strip, GBP block, routes without fares, non-goals, /terms/, link-integrity gate). The source analysis is `docs/COMPETITOR_TEARDOWN_ROYALCABS.md`; copy it into the new repo's `docs/`.
 
@@ -115,11 +115,12 @@ These first came from Hostinger's India pricing comparison table as of 2026-12-0
 | Storage / inodes ✔ | 10 GB / 200,000 | Never upload `node_modules`. Prune stale hashed assets (§14). |
 | Subdomains | 2 (expected; **none created yet**) | `staging.pritamtours.in` behind basic auth. |
 | Mailbox ✔ | **A Starter Business Email _free trial_**: 1 mailbox, 100 outbound emails/day, **expires 2027-01-01** | Enough for the owner-email backup while it lasts. The owner must decide before launch whether to pay for it after 2027-01-01; otherwise use the §8.5 fallback (§16 item 2). |
-| DNS ✔ | Nameservers `orbit.dns-parking.com` / `horizon.dns-parking.com` (Hostinger's) | DNS is managed in hPanel, so SPF, DKIM and DMARC records go there. The registrar is still unknown. |
-| CDN | Free CDN listed | Check whether it is on, what it does to `REMOTE_ADDR`, `HTTPS` and HTML caching, and how to purge it. |
+| Domain and DNS ✔ | Registered at Hostinger (expires 2027-12-01). Nameservers `orbit.dns-parking.com` / `horizon.dns-parking.com` (Hostinger's). SPF, DKIM (`hostingermail-a/b/c`), DMARC (`p=none`) and MX records already exist. | DNS is managed in hPanel. Email authentication is already in place; tighten DMARC from `p=none` after launch once mail flows cleanly. |
+| SSL / Force HTTPS ✔ | Lifetime Hostinger certificate, active. Force HTTPS is **on**. | Do not add a second HTTPS redirect in `.htaccess` (it can loop behind the CDN). |
+| CDN ✔ | **On** (apex ALIAS and `www` CNAME point to `*.cdn.hstgr.net`) | Still check what it does to `REMOTE_ADDR` (which header carries the client IP for the rate limiter, §8.3) and HTML caching, and how to purge it. |
 | Web server | LiteSpeed (Apache-compatible `.htaccess`) | Headers, redirects and deny rules go in `.htaccess`. Verify each with curl on staging. |
 
-Already confirmed on 2026-12-02 (see `docs/ENVIRONMENT.md`): the PHP versions and extensions, the document root (`/home/<ftp-user>/domains/pritamtours.in/public_html`, where `<ftp-user>` is the FTP username shown in hPanel), and that PHP can read the parent folder (`open_basedir` empty). Still confirm in Phase 0: the DB engine and version (`SELECT VERSION()`: MariaDB or MySQL decides some SQL syntax); the DB host (usually `localhost`); FTPS support; the PHP binary path used by hPanel cron; and whether hPanel's "Force HTTPS" toggle exists. Use a temporary `diag-<random>.php` that prints only these non-sensitive facts, and **delete it the same session**.
+Already confirmed on 2026-12-02 (see `docs/ENVIRONMENT.md`): the PHP versions and extensions, the document root (`/home/<ftp-user>/domains/pritamtours.in/public_html`, where `<ftp-user>` is the FTP username shown in hPanel), and that PHP can read the parent folder (`open_basedir` empty). Still confirm in Phase 0: the DB engine and version (`SELECT VERSION()`: MariaDB or MySQL decides some SQL syntax); the DB host (usually `localhost`); FTPS support; the PHP binary path used by hPanel cron; and the client-IP header the CDN passes. Use a temporary `diag-<random>.php` that prints only these non-sensitive facts, and **delete it the same session**.
 
 ---
 
@@ -320,7 +321,7 @@ Every response sets `Content-Type: application/json; charset=utf-8`, `Cache-Cont
 - Per-mobile email throttle: if the same mobile has more than 3 enquiries in 24 h, store the lead but set `email_status='skipped'`, so a spammer cannot flood the owner's inbox.
 
 ### 8.5 Owner email (backup channel)
-- PHPMailer over SMTP to the owner's notification address (owner input). Use Hostinger mailbox settings from hPanel (typically `smtp.hostinger.com`, 465/SSL; confirm in Phase 0). From is `enquiries@pritamtours.in`. Set up SPF, DKIM and DMARC in DNS (hPanel can add them).
+- PHPMailer over SMTP to the owner's notification address (owner input). Use Hostinger mailbox settings from hPanel (typically `smtp.hostinger.com`, 465/SSL; confirm in Phase 0). From is `enquiries@pritamtours.in`. SPF, DKIM and DMARC already exist in DNS (observed 2026-12-02); keep them, and check they still pass if the mail provider changes.
 - Subject comes **only** from whitelisted values and the ref: `New enquiry PT-1A2B3C4D · One Way · 05 Dec`. User input never goes into headers. The body is plain text with every field, plus `Source: <cta>` so the owner sees which button produced the lead.
 - **Observed 2026-12-02:** the mailbox is a Starter Business Email **free trial ending 2027-01-01** (100 outbound emails/day, which is plenty). If the owner doesn't pay for it by then, switch to the fallback below **before** the trial ends; otherwise the backup channel fails silently.
 - **If there is no paid mailbox:** the fallback order is (a) the owner's Gmail SMTP with an app password, (b) PHP `mail()` (poor deliverability; last resort). Record the choice in DECISIONS.
@@ -438,7 +439,7 @@ localStorage key `pt_outbox_v1`, holding at most 3 items, each ≤ 24 h old (exp
 | JS disabled | `<noscript>` with tap-to-call + `wa.me/917083184709?text=` generic greeting |
 | Very long Devanagari input | §7.3 cap and trim; the full text is in the DB |
 | Bidi or zero-width spoofing in names | Stripped (§7.2) |
-| www / http | hPanel "Force HTTPS" toggle (verify; a `.htaccess` HTTPS redirect behind a TLS-terminating CDN can loop) + `.htaccess` www → apex 301 |
+| www / http | hPanel "Force HTTPS" toggle (on, observed 2026-12-02; no `.htaccess` HTTPS redirect, which can loop behind the TLS-terminating CDN) + `.htaccess` www → apex 301 |
 | Direct "WhatsApp us" links (header, cards, FAQ, footer, mobile bar) | Placement-tagged greeting (§7.3a). They bypass the DB by design (a direct chat, not a form lead), and the tag tells the owner where the chat came from. Document this in OWNER_GUIDE. |
 | Prefill CTA clicked after the user has typed | `prefillForm` overwrites only the CTA's own target field, and warns visibly when it changes the trip type |
 | Sticky bar covering content or the iOS home indicator | Body bottom padding = bar height + `env(safe-area-inset-bottom)`; the bar hides while the form is in view |
@@ -599,7 +600,7 @@ Pin third-party actions to commit SHAs. The FTP password is the main hosting cre
 7. Privacy text, retention period, and the consent-checkbox decision. [draft text, 365 days, notice only]
 8. Keep the optional vehicle-preference field? [yes, default "Suggest a vehicle for me"]
 9. Address, hours and Google Business Profile (most local "cab" searches come through GBP). [not shown]
-10. Where `pritamtours.in` is registered. (DNS is managed at Hostinger, confirmed 2026-12-02.) [Phase 0 finds out]
+10. ~~Where `pritamtours.in` is registered and where its DNS is managed.~~ Answered 2026-12-02: both at Hostinger; the domain expires 2027-12-01 (renewal is the owner's to arrange).
 11. Which services do you actually offer beyond one-way / round trip / sightseeing: outstation, airport transfer, local hourly rental, corporate? [only the 3 confirmed trip types]
 12. Are any of these true and safe to publish: 24/7 availability, verified drivers, clean or AC vehicles, a typical reply time? Each one you confirm becomes a trust-strip item or an FAQ answer. [none shown; the "How soon will you reply?" FAQ stays hidden]
 13. Luggage capacity per vehicle category, if you want it shown. [not shown]
