@@ -1,0 +1,559 @@
+@import "tailwindcss";
+
+/* Sunset theme (DECISIONS P17). Every text/background pair is measured in tests/unit/contrast.test.ts.
+   Names kept from §6.2 so components stay semantic: cream = page, paper = card, ink = main text. */
+@theme {
+  --color-cream: #1a0a26; /* page: plum night */
+  --color-paper: #2a1240; /* cards */
+  --color-ink: #fff3ea; /* main text: 15.30:1 on paper */
+  --color-muted: #dcc3e3; /* secondary text: 10.29:1 on paper */
+  --color-plum: #1a0a26; /* dark text on light fills (sun, mango, fields) */
+  --color-orange: #ff7a3d; /* decorative only */
+  --color-action: #c2185b; /* magenta, white text 5.87:1 */
+  --color-action-deep: #7a0f3a;
+  --color-green: #15866c; /* WhatsApp buttons only; white text 4.51:1 (P12) */
+  --color-green-deep: #0e5c4a;
+  --color-sun: #ffd34f; /* the poppy accent: 11.66:1 on paper */
+  --color-sky: #ffb3c7;
+  --color-pink: #ff5c8a; /* decorative only */
+  --color-sea: #8e2a9e; /* purple: selected trip pill, valid-field border; white 7.06:1 */
+  --color-sea-deep: #5a1a66;
+  --color-coral: #ff7a59; /* plum text 7.33:1 */
+  --color-sky-top: #ffb3c7; /* pink haze; plum text 11.23:1 */
+  --color-sand: #ffd6a5; /* peach; plum text 13.82:1 */
+  --color-foam: #f6e6ff; /* light lavender text on dark */
+  --color-night: #12061b;
+  --color-deep: #3d1566; /* purple */
+  --color-lagoon: #6d1a4f; /* wine */
+  --color-mango: #ffb347; /* plum text 10.57:1 */
+  --color-sunset: #ff9a62; /* plum text 9.01:1 */
+  --color-field: #fff7f0; /* mono field fill; plum text 17.77:1 */
+
+  --radius-card: 24px;
+
+  /* Motion tokens: quick, transform/opacity only, all off under prefers-reduced-motion. */
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-breathe: pt-breathe 6s ease-in-out infinite;
+  --animate-drift: pt-drift 40s linear infinite;
+  --animate-drift-slow: pt-drift 64s linear -24s infinite;
+  --animate-drive: pt-drive 16s linear infinite;
+  --animate-bob: pt-bob 1.8s ease-in-out 1.2s 2; /* two bobs, then still (WCAG 2.2.2) */
+  --animate-shimmer: pt-shimmer 3.2s ease-in-out infinite;
+  --animate-suspension: pt-suspension 0.5s ease-in-out infinite;
+
+  @keyframes pt-breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+  @keyframes pt-drift {
+    from { transform: translateX(-10rem); }
+    to { transform: translateX(calc(100vw + 10rem)); }
+  }
+  /* The vehicle follows the road path (offset-path on .art-vehicle). */
+  @keyframes pt-drive {
+    from { offset-distance: 0%; }
+    to { offset-distance: 100%; }
+  }
+  @keyframes pt-shimmer {
+    0%, 100% { opacity: 0.25; }
+    50% { opacity: 0.9; }
+  }
+  @keyframes pt-suspension {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+  @keyframes pt-bob {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    50% { transform: translateY(-5px) rotate(-2deg); }
+  }
+}
+
+/* Font families come from the Astro Fonts API (<Font> in Base.astro), which defines these variables. */
+@theme inline {
+  --font-heading: var(--font-baloo);
+  --font-body: var(--font-mukta);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  /* The header is sticky from md up; in-page jumps land below it. */
+  @media (min-width: 768px) {
+    html {
+      scroll-padding-top: 5.5rem;
+    }
+  }
+  body {
+    @apply bg-cream font-body text-ink antialiased;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  h1, h2, h3 {
+    @apply font-heading font-extrabold text-ink;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-sun);
+  }
+  /* Room for the sticky mobile bar (D9) so it never covers the footer. */
+  @media (max-width: 767.98px) {
+    body {
+      padding-bottom: calc(4.25rem + env(safe-area-inset-bottom));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, ::before, ::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  }
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2 text-center font-semibold no-underline;
+    transition: transform 120ms ease, box-shadow 120ms ease;
+  }
+  .btn:active {
+    transform: translateY(3px);
+  }
+  .btn-action {
+    @apply bg-action text-white;
+    box-shadow: 0 5px 0 0 var(--color-action-deep);
+  }
+  .btn-green {
+    @apply bg-green text-white;
+    box-shadow: 0 5px 0 0 var(--color-green-deep);
+  }
+  .btn-light {
+    @apply border-2 border-white/40 bg-white/10 text-ink backdrop-blur-sm;
+    box-shadow: 0 5px 0 0 rgb(0 0 0 / 0.4);
+  }
+  .btn-sea {
+    @apply bg-sea text-white;
+    box-shadow: 0 5px 0 0 var(--color-sea-deep);
+  }
+  .btn-action:active, .btn-green:active, .btn-light:active, .btn-sea:active {
+    box-shadow: 0 2px 0 0 rgb(0 0 0 / 0.45);
+  }
+  @media (hover: hover) {
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+    .btn:active {
+      transform: translateY(3px);
+    }
+  }
+  /* Phase 2 sets aria-busy on the submit button while it prepares the WhatsApp message. */
+  .btn[aria-busy="true"]::before {
+    content: "";
+    @apply size-4 animate-spin rounded-full border-2 border-white/40 border-t-white;
+  }
+  .card {
+    @apply rounded-(--radius-card) bg-paper ring-1 ring-white/10;
+    box-shadow: 0 1px 0 rgb(0 0 0 / 0.2), 0 12px 32px -16px rgb(0 0 0 / 0.5);
+  }
+  .lift {
+    transition: transform 300ms var(--ease-out-soft), box-shadow 300ms var(--ease-out-soft);
+  }
+  @media (hover: hover) {
+    .lift:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 1px 0 rgb(0 0 0 / 0.2), 0 24px 40px -18px rgb(0 0 0 / 0.6);
+    }
+  }
+  .lift:active {
+    transform: scale(0.985);
+  }
+  .eyebrow {
+    @apply text-sm font-semibold uppercase tracking-wider text-muted;
+  }
+  /* Small pill above section titles. */
+  .kicker {
+    @apply inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm font-semibold tracking-wide text-ink ring-1 ring-white/25 backdrop-blur-sm;
+  }
+  .kicker::before {
+    content: "";
+    @apply size-2 rounded-full bg-sun;
+  }
+  /* Frosted glass panel over the sunset (hero form). */
+  .glass {
+    @apply rounded-(--radius-card) text-ink ring-1 ring-white/20;
+    background: rgb(26 10 38 / 0.62);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+    box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.6);
+  }
+  /* Dark text and focus ring on light fills (contact band, ribbon). */
+  .on-light {
+    @apply text-plum;
+  }
+  .on-light :focus-visible {
+    outline-color: var(--color-plum);
+  }
+  /* Image-ready frame: a fixed aspect ratio with a CSS scenery fallback behind the SVG or photo,
+     so approved photos drop in later without layout changes (§6.2). */
+  .media {
+    @apply relative overflow-hidden;
+    aspect-ratio: 16 / 10;
+    background: linear-gradient(180deg, var(--color-sky-top), var(--color-sand));
+  }
+  .media > svg, .media > picture, .media > img, .media img {
+    @apply absolute inset-0 size-full object-cover;
+    transition: transform 500ms var(--ease-out-soft);
+  }
+  @media (hover: hover) {
+    .lift:hover .media > svg, .lift:hover .media img {
+      transform: scale(1.06);
+    }
+  }
+  .media-tag {
+    @apply absolute top-3 left-3 z-10 rounded-full bg-plum/80 px-3 py-1 text-xs font-semibold text-ink backdrop-blur-sm;
+  }
+  .section-title {
+    @apply text-[clamp(1.9rem,1.3rem+2.4vw,3rem)];
+  }
+  .field-label {
+    @apply mb-1 block font-semibold;
+  }
+  .field {
+    @apply block min-h-12 w-full rounded-xl border-2 border-transparent bg-field px-3 py-2 text-base text-plum;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .field:focus-visible {
+    outline-offset: 1px;
+    box-shadow: 0 0 0 5px rgb(255 211 79 / 0.35);
+  }
+  /* Selection feedback once the visitor has filled a field correctly (:user-valid waits for interaction). */
+  .field:user-valid {
+    @apply border-sea;
+  }
+  textarea.field {
+    @apply min-h-24;
+  }
+  .hint {
+    @apply mt-1 text-sm text-muted;
+  }
+  /* Client errors (§9.1): sun text on the glass form (contrast.test: "sun … on glass"), magenta field edge. */
+  .field-error {
+    @apply mt-1 text-sm font-semibold text-sun;
+  }
+  .field[aria-invalid="true"] {
+    @apply border-action;
+  }
+  .prose-pt p, .prose-pt li {
+    @apply max-w-prose;
+  }
+  .prose-pt h2 {
+    @apply mt-10 mb-3 text-2xl;
+  }
+  .prose-pt p {
+    @apply mb-4;
+  }
+  .prose-pt ul {
+    @apply mb-4 list-disc pl-6;
+  }
+  .prose-pt a, .link {
+    @apply font-semibold text-sun underline underline-offset-2;
+  }
+}
+
+/* Trip-dependent fields (§9.1). CSS shows the right ones even before JS runs; the Phase 2 island
+   also toggles `required` and clears hidden values. */
+#enquiry:has(input[name="tripType"][value="round_trip"]:checked) [data-trip]:not([data-trip~="round_trip"]),
+#enquiry:has(input[name="tripType"][value="one_way"]:checked) [data-trip]:not([data-trip~="one_way"]),
+#enquiry:has(input[name="tripType"][value="sightseeing"]:checked) [data-trip]:not([data-trip~="sightseeing"]),
+#enquiry:not(:has(#destinationId option[value="other"]:checked)) [data-when-other] {
+  display: none;
+}
+/* Fields that appear on a trip switch fade and slide in (where @starting-style is supported). */
+#enquiry [data-trip], #enquiry [data-when-other] {
+  transition: opacity 260ms var(--ease-out-soft), translate 260ms var(--ease-out-soft);
+  @starting-style {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+/* Trip tabs: a pill slides under the checked radio. Pure CSS, so it works before and without JS. */
+.trip-tabs {
+  --trip-i: 0;
+  position: relative;
+}
+.trip-tabs:has(input[value="one_way"]:checked) { --trip-i: 1; }
+.trip-tabs:has(input[value="sightseeing"]:checked) { --trip-i: 2; }
+.trip-pill {
+  position: absolute;
+  inset-block: 0.25rem;
+  left: 0.25rem;
+  width: calc((100% - 0.5rem - 2 * 0.375rem) / 3);
+  border-radius: 9999px;
+  background: var(--color-sea);
+  box-shadow: 0 3px 0 0 var(--color-sea-deep);
+  translate: calc(var(--trip-i) * (100% + 0.375rem)) 0;
+  transition: translate 380ms var(--ease-spring);
+}
+/* Browsers without :has() can't move the pill: colour the checked tab itself instead. */
+@supports not selector(:has(*)) {
+  .trip-pill { display: none; }
+  .trip-tabs input:checked + span { background: var(--color-sea); }
+}
+
+/* Scroll-in reveal. Only active once reveal.ts marks <html data-reveal>, so no-JS visitors and
+   reduced-motion visitors always see the content. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal] .reveal:not(.is-in) {
+    opacity: 0;
+    translate: 0 24px;
+  }
+  [data-reveal] .reveal {
+    /* Keeps .lift's hover transitions, which this declaration would otherwise replace. */
+    transition:
+      opacity 600ms var(--ease-out-soft) calc(var(--reveal-i, 0) * 80ms),
+      translate 700ms var(--ease-out-soft) calc(var(--reveal-i, 0) * 80ms),
+      transform 300ms var(--ease-out-soft),
+      box-shadow 300ms var(--ease-out-soft);
+  }
+  /* Stagger siblings in a 3-column grid without inline styles (CSP). */
+  .reveal:nth-child(3n + 2) { --reveal-i: 1; }
+  .reveal:nth-child(3n) { --reveal-i: 2; }
+}
+
+/* ---------- Motion system (P16 rev 2) ----------
+   Principles: eased (expo-out), staggered offsets, fade + move, masked text, layered parallax (scroll and
+   pointer), floating dimension (3D tilt), zoom/pan inside image frames, morph. Transform and opacity only.
+   The resting state of every element is its visible state, so reduced motion (global kill switch above),
+   no JS, print and browsers without scroll timelines all get the finished layout. */
+
+/* Hero: sunset over the coast. Text sits on the dark upper part of the gradient. */
+.hero-sunset {
+  background: linear-gradient(
+    180deg,
+    var(--color-night) 0%,
+    var(--color-deep) 26%,
+    var(--color-lagoon) 46%,
+    #a3236b 60%,
+    #e8485f 72%,
+    var(--color-orange) 84%,
+    var(--color-mango) 100%
+  );
+}
+.on-dark .card :focus-visible {
+  outline-color: var(--color-ink);
+}
+.hero-orb {
+  @apply absolute rounded-full;
+  background: radial-gradient(circle at 40% 40%, #fff1b0, var(--color-sun) 55%, #ff9a3d);
+  box-shadow: 0 0 120px 30px rgb(255 92 138 / 0.45);
+}
+.hero-orb.striped {
+  background: linear-gradient(180deg, #fff1a8 0%, var(--color-sun) 35%, var(--color-orange) 70%, var(--color-pink) 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 52%, transparent 52% 57%, #000 57% 66%, transparent 66% 71%, #000 71% 79%, transparent 79% 84%, #000 84%);
+  mask-image: linear-gradient(180deg, #000 52%, transparent 52% 57%, #000 57% 66%, transparent 66% 71%, #000 71% 79%, transparent 79% 84%, #000 84%);
+}
+.cloud {
+  @apply absolute h-8 w-28 rounded-full bg-white/70;
+}
+.cloud::before {
+  content: "";
+  @apply absolute -top-4 left-5 size-12 rounded-full bg-inherit;
+}
+.art-route {
+  stroke-dasharray: 12 14;
+}
+.art-vehicle {
+  offset-path: path("M-40 214C140 186 260 226 470 204S820 170 1260 210");
+  offset-rotate: auto;
+  offset-distance: 30%;
+}
+
+/* Masked line reveal: each line rises from behind its own mask, offset by 90 ms. */
+.mask-line {
+  display: block;
+  overflow: hidden;
+  padding-block: 0.04em 0.12em;
+  margin-block: -0.04em -0.12em;
+}
+.mask-line > span {
+  display: inline-block;
+}
+@keyframes pt-rise {
+  from { transform: translateY(105%); }
+}
+@keyframes pt-fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+}
+@keyframes pt-float-in {
+  from { opacity: 0; transform: translateY(40px) scale(0.97); }
+}
+@keyframes pt-sunrise {
+  from { opacity: 0; translate: 0 90px; scale: 0.6; }
+}
+@keyframes pt-layer-in {
+  from { transform: translateY(60px); }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .intro-rise { animation: pt-rise 900ms var(--ease-out-expo) both; }
+  .mask-line:nth-child(2) > .intro-rise { animation-delay: 90ms; }
+  .mask-line:nth-child(3) > .intro-rise { animation-delay: 180ms; }
+  .intro-fade { animation: pt-fade-up 800ms var(--ease-out-expo) 260ms both; }
+  .intro-fade-2 { animation: pt-fade-up 800ms var(--ease-out-expo) 380ms both; }
+  .intro-float { animation: pt-float-in 1000ms var(--ease-out-expo) 160ms both; }
+  .intro-sun { animation: pt-sunrise 1600ms var(--ease-out-expo) 100ms both; }
+  .intro-layer-1 { animation: pt-layer-in 1400ms var(--ease-out-expo) 120ms both; }
+  .intro-layer-2 { animation: pt-layer-in 1400ms var(--ease-out-expo) 220ms both; }
+  .intro-layer-3 { animation: pt-layer-in 1400ms var(--ease-out-expo) 320ms both; }
+}
+
+/* Pointer parallax: motion.ts sets --px/--py (-1..1) on the hero; deeper layers move less. */
+.par {
+  translate: calc(var(--px, 0) * var(--depth) * 1px) calc(var(--py, 0) * var(--depth) * 0.5px);
+  transition: translate 900ms var(--ease-out-expo);
+}
+.par-1 { --depth: 8; }
+.par-2 { --depth: 18; }
+.par-3 { --depth: 34; }
+.par-sun { --depth: -14; }
+
+/* Scroll-linked motion (scroll-driven animations; static where unsupported). */
+@keyframes pt-sink { to { transform: translateY(120px) scale(0.92); } }
+@keyframes pt-sink-1 { to { transform: translateY(70px); } }
+@keyframes pt-sink-2 { to { transform: translateY(36px); } }
+@keyframes pt-grow-x { from { transform: scaleX(0); } }
+@keyframes pt-ribbon-left { from { transform: translateX(4%); } to { transform: translateX(-38%); } }
+@keyframes pt-ribbon-right { from { transform: translateX(-38%); } to { transform: translateX(4%); } }
+@keyframes pt-pan { from { translate: 0 -5%; } to { translate: 0 5%; } } /* translate, so the hover zoom (transform) still works */
+.scroll-progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .scroll-progress {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 60;
+      display: block;
+      height: 4px;
+      transform-origin: 0 50%;
+      background: linear-gradient(90deg, var(--color-pink), var(--color-orange), var(--color-sun));
+      animation: pt-grow-x linear both;
+      animation-timeline: scroll(root);
+      pointer-events: none;
+    }
+    .scroll-sun { animation: pt-sink linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
+    .scroll-1 { animation: pt-sink-1 linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
+    .scroll-2 { animation: pt-sink-2 linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
+    .ribbon-left { animation: pt-ribbon-left linear both; animation-timeline: view(); }
+    .ribbon-right { animation: pt-ribbon-right linear both; animation-timeline: view(); }
+    .route-draw::before { transform-origin: 0 50%; animation: pt-grow-x linear both; animation-timeline: view(); animation-range: entry 20% cover 55%; }
+    .media > svg { scale: 1.14; animation: pt-pan linear both; animation-timeline: view(); }
+  }
+}
+
+/* Floating dimension: 3D tilt with a soft glare that follows the pointer (motion.ts sets --tx/--ty). */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-tilt] {
+    transform: perspective(900px) rotateX(calc(var(--ty, 0) * -7deg)) rotateY(calc(var(--tx, 0) * 9deg));
+    transition: transform 500ms var(--ease-out-expo), box-shadow 300ms var(--ease-out-soft);
+  }
+  [data-tilt]:hover {
+    transform: perspective(900px) rotateX(calc(var(--ty, 0) * -7deg)) rotateY(calc(var(--tx, 0) * 9deg)) translateY(-8px);
+    transition-duration: 150ms, 300ms;
+  }
+  [data-tilt]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    border-radius: inherit;
+    background: radial-gradient(circle at calc(50% + var(--tx, 0) * 50%) calc(50% + var(--ty, 0) * 50%), rgb(255 255 255 / 0.4), transparent 45%);
+    opacity: 0;
+    transition: opacity 300ms ease;
+    pointer-events: none;
+  }
+  [data-tilt]:hover::after {
+    opacity: 1;
+  }
+  /* Magnetic buttons drift toward the pointer (--mx/--my in px). */
+  [data-magnetic] {
+    translate: calc(var(--mx, 0) * 1px) calc(var(--my, 0) * 1px);
+    transition: translate 400ms var(--ease-out-expo), transform 120ms ease, box-shadow 120ms ease;
+  }
+}
+
+/* Morph: icon tiles reshape into a blob on hover. */
+.morph {
+  border-radius: 1.25rem;
+  transition: border-radius 700ms var(--ease-out-expo), transform 700ms var(--ease-spring);
+}
+.group:hover .morph {
+  border-radius: 42% 58% 55% 45% / 50% 40% 60% 50%;
+  transform: rotate(-8deg) scale(1.12);
+}
+
+/* Reveal extras (reveal.ts): masked titles, popping step numbers, vehicles driving in. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal] .reveal:not(.is-in) .step-num { scale: 0.3; }
+  [data-reveal] .reveal .step-num { transition: scale 700ms var(--ease-spring) 150ms; }
+  [data-reveal] .reveal:not(.is-in) .drive-in { translate: -80px 0; opacity: 0; }
+  [data-reveal] .reveal .drive-in { transition: translate 1100ms var(--ease-out-expo) 200ms, opacity 500ms ease 200ms; }
+  [data-reveal] .reveal-title:not(.is-in) { clip-path: inset(0 0 100% 0); translate: 0 0.5em; }
+  [data-reveal] .reveal-title { transition: clip-path 900ms var(--ease-out-expo), translate 900ms var(--ease-out-expo); }
+}
+
+/* ---------- Discovery (P17) ---------- */
+/* Mood explorer: native radios filter the destination cards with :has(), so it works without JS. */
+#destinations:has(input[name="mood"][value="hills"]:checked) [data-mood]:not([data-mood="hills"]),
+#destinations:has(input[name="mood"][value="beaches"]:checked) [data-mood]:not([data-mood="beaches"]),
+#destinations:has(input[name="mood"][value="temples"]:checked) [data-mood]:not([data-mood="temples"]),
+#destinations:has(input[name="mood"][value="cities"]:checked) [data-mood]:not([data-mood="cities"]) {
+  display: none;
+}
+/* Without :has() the chips could not filter anything, so they are not shown (all cards stay listed). */
+@supports not selector(:has(*)) {
+  .mood-chip { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #destinations [data-mood] {
+    @starting-style {
+      opacity: 0;
+      translate: 0 20px;
+    }
+  }
+}
+/* "Surprise me" lands on a card and makes it glow for a moment. */
+@keyframes pt-picked {
+  0% { box-shadow: 0 0 0 0 rgb(255 211 79 / 0.9); }
+  100% { box-shadow: 0 0 0 22px rgb(255 211 79 / 0); }
+}
+.is-picked {
+  outline: 4px solid var(--color-sun);
+  outline-offset: 4px;
+  animation: pt-picked 900ms ease-out 3;
+}
+
+/* ---------- Print ---------- */
+/* The dark theme relies on the browser dropping backgrounds; fixed chrome must not repeat on every page. */
+@media print {
+  [data-action-bar],
+  .scroll-progress {
+    display: none !important;
+  }
+}

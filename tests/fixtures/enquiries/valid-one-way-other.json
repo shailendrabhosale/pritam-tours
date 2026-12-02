@@ -1,0 +1,40 @@
+{
+  "about": "One way to a place outside the catalog; stale return date and places are dropped; unknown cta \u2192 null; 0-prefixed mobile.",
+  "now": "2026-12-02T06:30:00Z",
+  "clientUuid": "abcdef12-3456-4789-8abc-def012345678",
+  "input": {
+    "tripType": "one_way",
+    "pickupLocation": "Swargate",
+    "destinationId": "other",
+    "destinationOther": "Kaas Plateau",
+    "placesToVisit": "left over",
+    "pickupDate": "2026-12-05",
+    "pickupTime": "18:00",
+    "returnDate": "2026-12-09",
+    "passengers": "2",
+    "vehicle": "suggest",
+    "packageIds": [],
+    "cta": "not-a-placement",
+    "customerName": "Test Two",
+    "mobile": "098765 43210",
+    "notes": ""
+  },
+  "expected": {
+    "tripType": "one_way",
+    "pickupLocation": "Swargate",
+    "destinationId": "other",
+    "destinationOther": "Kaas Plateau",
+    "placesToVisit": null,
+    "pickupDate": "2026-12-05",
+    "pickupTime": "18:00",
+    "returnDate": null,
+    "passengers": 2,
+    "vehicle": "suggest",
+    "packageIds": [],
+    "cta": null,
+    "customerName": "Test Two",
+    "mobile": "9876543210",
+    "notes": ""
+  },
+  "message": "Hello Pritam Tours and Travels, I'd like a quote for this trip.\nRef: PT-ABCDEF12\nTrip: One Way\nName: Test Two\nMobile: 9876543210\nPickup: Swargate\nDrop: Kaas Plateau\nDate: 05 Dec 2026, 6:00 PM\nPassengers: 2"
+}

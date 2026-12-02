@@ -1,0 +1,25 @@
+{
+  "about": "Sightseeing needs places to visit; other destination needs text only for one way / round trip.",
+  "now": "2026-12-02T06:30:00Z",
+  "clientUuid": "1a2b3c4d-0000-4000-8000-000000000001",
+  "input": {
+    "tripType": "sightseeing",
+    "pickupLocation": "Pune",
+    "destinationId": "other",
+    "destinationOther": "",
+    "placesToVisit": "",
+    "pickupDate": "2026-12-05",
+    "pickupTime": "09:00",
+    "returnDate": "",
+    "passengers": "1",
+    "vehicle": "suggest",
+    "packageIds": [],
+    "cta": "hero-form",
+    "customerName": "Test",
+    "mobile": "7000000000",
+    "notes": ""
+  },
+  "errors": [
+    "placesToVisit"
+  ]
+}

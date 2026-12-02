@@ -1,0 +1,21 @@
+---
+// Generic vehicle silhouettes (§6.2, D5): no brand, no model, no amenity hints.
+import type { VehicleArtKind } from '../lib/catalog';
+
+interface Props {
+  kind: VehicleArtKind;
+  class?: string;
+}
+const { kind, class: cls = '' } = Astro.props;
+
+const wheel = (x: number) => `<circle cx="${x}" cy="74" r="11" fill="#173b36"/><circle cx="${x}" cy="74" r="4" fill="#fffefa"/>`;
+const shapes: Record<VehicleArtKind, string> = {
+  car: `<path d="M22 74V58q2-8 14-9l22-14q6-4 14-4h40q10 0 16 8l12 12q18 2 22 10v13z" fill="#b94d2e"/><path d="M62 39h18v13H46zm24 0h22q4 0 8 4l8 9H86z" fill="#a8e7df"/>${wheel(56)}${wheel(144)}`,
+  suv: `<path d="M18 74V46q0-8 8-10l14-12q4-3 10-3h70q10 0 16 8l14 18q18 2 20 10v17z" fill="#15866c"/><path d="M46 28h26v18H34zm32 0h28q6 0 10 6l8 12H78z" fill="#a8e7df"/>${wheel(54)}${wheel(146)}`,
+  van: `<path d="M14 74V22q0-8 8-8h120q8 0 14 8l20 26q8 2 8 10v16z" fill="#f07842"/><path d="M24 24h22v18H24zm30 0h22v18H54zm30 0h22v18H84zm30 0h22v18h-22zm30 0h4q4 0 7 4l11 14h-22z" fill="#a8e7df"/>${wheel(48)}${wheel(146)}`,
+  'van-long': `<path d="M6 74V20q0-8 8-8h140q8 0 14 8l18 26q8 2 8 10v18z" fill="#b94d2e"/><path d="M14 22h20v18H14zm26 0h20v18H40zm26 0h20v18H66zm26 0h20v18H92zm26 0h20v18h-20zm26 0h6q4 0 7 4l11 14h-24z" fill="#a8e7df"/>${wheel(40)}${wheel(160)}`,
+  bus: `<path d="M4 74V14q0-8 8-8h172q8 0 8 8v60z" fill="#15866c"/><path d="M12 16h20v22H12zm26 0h20v22H38zm26 0h20v22H64zm26 0h20v22H90zm26 0h20v22h-20zm26 0h20v22h-20zm26 0h16v40h-16z" fill="#a8e7df"/><path d="M4 50h164" stroke="#ffd34f" stroke-width="4"/>${wheel(36)}${wheel(156)}`,
+};
+---
+
+<svg class={cls} viewBox="0 0 200 90" aria-hidden="true" focusable="false" set:html={shapes[kind]} />

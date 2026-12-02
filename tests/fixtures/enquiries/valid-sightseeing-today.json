@@ -1,0 +1,40 @@
+{
+  "about": "Sightseeing later today (IST); bidi override and zero-width stripped from the name; 91-prefixed mobile; 50 passengers.",
+  "now": "2026-12-02T06:30:00Z",
+  "clientUuid": "1a2b3c4d-0000-4000-8000-000000000001",
+  "input": {
+    "tripType": "sightseeing",
+    "pickupLocation": "Mahabaleshwar bus stand",
+    "destinationId": "lonavala",
+    "destinationOther": "",
+    "placesToVisit": "Pratapgad fort\nVenna lake",
+    "pickupDate": "2026-12-02",
+    "pickupTime": "12:01",
+    "returnDate": "",
+    "passengers": "50",
+    "vehicle": "bus_50",
+    "packageIds": [],
+    "cta": "service-sightseeing",
+    "customerName": "Te\u200bst\u202e Three",
+    "mobile": "919876543210",
+    "notes": ""
+  },
+  "expected": {
+    "tripType": "sightseeing",
+    "pickupLocation": "Mahabaleshwar bus stand",
+    "destinationId": null,
+    "destinationOther": null,
+    "placesToVisit": "Pratapgad fort\nVenna lake",
+    "pickupDate": "2026-12-02",
+    "pickupTime": "12:01",
+    "returnDate": null,
+    "passengers": 50,
+    "vehicle": "bus_50",
+    "packageIds": [],
+    "cta": "service-sightseeing",
+    "customerName": "Test Three",
+    "mobile": "9876543210",
+    "notes": ""
+  },
+  "message": "Hello Pritam Tours and Travels, I'd like a quote for this trip.\nRef: PT-1A2B3C4D\nTrip: Sightseeing\nName: Test Three\nMobile: 9876543210\nPickup: Mahabaleshwar bus stand\nPlaces: Pratapgad fort\n  Venna lake\nDate: 02 Dec 2026, 12:01 PM\nPassengers: 50\nVehicle: Bus (up to 50 seats)"
+}

@@ -1,0 +1,43 @@
+---
+// Vehicle category cards (D5): approved category label, seat count, "Quote on request". No models,
+// luggage figures, AC or amenity claims until the owner confirms them.
+import VehicleArt from './VehicleArt.astro';
+import WaLink from './WaLink.astro';
+import { vehicleCategories } from '../lib/catalog';
+
+interface Props {
+  formHref: string;
+}
+const { formHref } = Astro.props;
+---
+
+<section id="vehicles" class="on-dark scroll-mt-4 bg-linear-to-b from-night to-deep py-16 text-white sm:py-20" aria-labelledby="vehicles-title">
+  <div class="wrap">
+    <p class="kicker">5 to 50 seats</p>
+    <h2 id="vehicles-title" class="reveal-title section-title mt-3 text-white">Vehicle options</h2>
+    <p class="mt-3 text-lg text-foam">Vehicle options from 5-seater to 50-seater.</p>
+    <ul class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        vehicleCategories.map((v) => (
+          <li class="card lift reveal group relative flex flex-col p-6 text-ink" data-tilt>
+            <div class="overflow-hidden rounded-2xl bg-linear-to-b from-sky-top via-sand to-mango px-4 pt-4 pb-2">
+              {v.art && <VehicleArt kind={v.art} class="drive-in mx-auto h-auto w-full max-w-56 group-hover:animate-suspension" />}
+            </div>
+            <h3 class="mt-4 text-2xl">{v.label}</h3>
+            <p class="mt-1 text-muted">
+              {v.seatsLabel} · Quote on request
+            </p>
+            <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
+              <a href={formHref} class="btn btn-light" data-cta={`vehicle-${v.id}`} data-prefill-vehicle={v.id}>
+                Enquire for this vehicle
+              </a>
+              <WaLink placement={`vehicle-${v.id}`} class="link inline-flex min-h-11 items-center">
+                Ask about it<span class="sr-only"> on WhatsApp: {v.label}</span>
+              </WaLink>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

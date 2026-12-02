@@ -1,0 +1,40 @@
+{
+  "about": "Round trip with vehicle and multi-line notes; spaces collapsed; +91 mobile.",
+  "now": "2026-12-02T06:30:00Z",
+  "clientUuid": "1a2b3c4d-0000-4000-8000-000000000001",
+  "input": {
+    "tripType": "round_trip",
+    "pickupLocation": "  FC Road,   Pune ",
+    "destinationId": "mahabaleshwar",
+    "destinationOther": "",
+    "placesToVisit": "",
+    "pickupDate": "2026-12-05",
+    "pickupTime": "07:30",
+    "returnDate": "2026-12-07",
+    "passengers": "4",
+    "vehicle": "seat_7",
+    "packageIds": [],
+    "cta": "destination-mahabaleshwar",
+    "customerName": "Test Customer",
+    "mobile": "+91 98765 43210",
+    "notes": "Two kids.\nNeed a child seat."
+  },
+  "expected": {
+    "tripType": "round_trip",
+    "pickupLocation": "FC Road, Pune",
+    "destinationId": "mahabaleshwar",
+    "destinationOther": null,
+    "placesToVisit": null,
+    "pickupDate": "2026-12-05",
+    "pickupTime": "07:30",
+    "returnDate": "2026-12-07",
+    "passengers": 4,
+    "vehicle": "seat_7",
+    "packageIds": [],
+    "cta": "destination-mahabaleshwar",
+    "customerName": "Test Customer",
+    "mobile": "9876543210",
+    "notes": "Two kids.\nNeed a child seat."
+  },
+  "message": "Hello Pritam Tours and Travels, I'd like a quote for this trip.\nRef: PT-1A2B3C4D\nTrip: Round Trip\nName: Test Customer\nMobile: 9876543210\nPickup: FC Road, Pune\nDrop: Mahabaleshwar\nDate: 05 Dec 2026, 7:30 AM\nReturn: 07 Dec 2026\nPassengers: 4\nVehicle: 7-seater car/SUV\nNotes: Two kids.\n  Need a child seat."
+}

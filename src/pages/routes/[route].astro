@@ -1,0 +1,110 @@
+---
+// Gated route page (§6.1, D12): built only when catalog.routes[i].page === true (owner-confirmed pickup city
+// and route). Tests enforce ≥ 300 words of route copy, 4–6 FAQs and a source for the facts. None at launch.
+// No fares, no "starting ₹/km", no ratings.
+import Base from '../../layouts/Base.astro';
+import EnquiryForm from '../../components/EnquiryForm.astro';
+import VehicleCards from '../../components/VehicleCards.astro';
+import JsonLd from '../../components/JsonLd.astro';
+import { business, routePages, type Route } from '../../lib/catalog';
+
+export function getStaticPaths() {
+  return routePages.map((route) => ({ params: { route: route.id }, props: { route } }));
+}
+
+interface Props {
+  route: Route;
+}
+const { route: r } = Astro.props;
+const name = `${r.from} to ${r.to}`;
+const related = routePages.filter((x) => x.id !== r.id).slice(0, 4);
+const breadcrumb = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${business.origin}/` },
+    { '@type': 'ListItem', position: 2, name: 'Routes', item: `${business.origin}/#routes` },
+    { '@type': 'ListItem', position: 3, name },
+  ],
+};
+---
+
+<Base
+  title={`${name} Cab Enquiry | Pritam Tours and Travels`}
+  description={`Travelling from ${r.from} to ${r.to}? Send your trip details for a personal quote.`}
+  hasForm
+>
+  <JsonLd slot="head" extra={[breadcrumb]} />
+  <div class="wrap grid gap-10 py-10 lg:grid-cols-[1.1fr_1fr] lg:py-16">
+    <article class="prose-pt">
+      <h1 class="text-[clamp(2.25rem,1.4rem+3vw,3.75rem)]">{name} cab enquiry</h1>
+      {
+        (r.distanceKm || r.driveTime) && (
+          <div class="card my-6 p-5" data-route-facts>
+            <dl class="grid grid-cols-2 gap-4">
+              {r.distanceKm && (
+                <div>
+                  <dt class="text-sm text-muted">Distance</dt>
+                  <dd class="text-xl font-semibold">approx. {r.distanceKm} km</dd>
+                </div>
+              )}
+              {r.driveTime && (
+                <div>
+                  <dt class="text-sm text-muted">Drive time</dt>
+                  <dd class="text-xl font-semibold">approx. {r.driveTime}</dd>
+                </div>
+              )}
+            </dl>
+            {r.factsSource && <p class="mt-3 mb-0 text-sm text-muted">Source: {r.factsSource}</p>}
+          </div>
+        )
+      }
+      {r.copy?.map((p) => <p>{p}</p>)}
+
+      {
+        r.faqs && r.faqs.length > 0 && (
+          <section aria-labelledby="route-faq-title">
+            <h2 id="route-faq-title">Questions about this route</h2>
+            <div class="grid gap-3">
+              {r.faqs.map((f) => (
+                <details name="route-faq" class="card p-0">
+                  <summary class="min-h-14 cursor-pointer px-5 py-3 font-semibold">{f.q}</summary>
+                  <p class="px-5 pb-5 text-muted">{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )
+      }
+
+      {
+        related.length > 0 && (
+          <nav aria-labelledby="related-title">
+            <h2 id="related-title">Related routes</h2>
+            <ul>
+              {related.map((x) => (
+                <li>
+                  <a href={`/routes/${x.id}/`}>
+                    {x.from} to {x.to}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+    </article>
+    <div>
+      <EnquiryForm
+        cta={`route-${r.id}`}
+        prefill={{
+          trip: 'one_way',
+          pickup: r.from,
+          destinationId: r.destinationId ?? 'other',
+          destinationOther: r.destinationId ? undefined : r.to,
+        }}
+        heading={`Plan your trip: ${name}`}
+      />
+    </div>
+  </div>
+  <VehicleCards formHref="#enquiry" />
+</Base>

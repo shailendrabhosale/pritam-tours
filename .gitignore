@@ -1,0 +1,20 @@
+# Local-only config and secrets (master prompt §12). Never commit.
+# Not a bare "config.php" pattern: git on Windows ignores case and would hide api/_lib/Config.php.
+.local/
+pt-private/
+.env*
+
+# Phase 0 diagnostics must never reach the repo (§3).
+diag-*.php
+
+# Build output, caches and test reports (Phase 1).
+node_modules/
+dist/
+dist-fixture/
+.astro/
+.lighthouseci/
+test-results/
+playwright-report/
+# Generated copy of src/data/catalog.json (scripts/sync-catalog.mjs) and Composer vendor dir (Phase 3).
+public/api/_lib/catalog.json
+public/api/_lib/vendor/

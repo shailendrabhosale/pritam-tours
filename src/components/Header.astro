@@ -1,0 +1,80 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import WaLink from './WaLink.astro';
+import { approvedFaqs, business, telHref } from '../lib/catalog';
+
+interface Props {
+  formHref: string;
+}
+const { formHref } = Astro.props;
+
+// Section links always point at the home page, so they also work from /privacy/ and /terms/.
+const links = [
+  { href: '/#services', label: 'Services' },
+  { href: '/#destinations', label: 'Destinations' },
+  { href: '/#vehicles', label: 'Vehicles' },
+  ...(approvedFaqs.length ? [{ href: '/#faq', label: 'FAQ' }] : []),
+  { href: '/#contact', label: 'Contact' },
+];
+---
+
+<header class="relative z-30 bg-cream md:sticky md:top-0 md:bg-cream/85 md:backdrop-blur-md">
+  <div class="wrap flex min-h-16 items-center justify-between gap-3 py-2">
+    <a href="/" class="rounded-lg no-underline" aria-label={`${business.name} home`}><Logo /></a>
+
+    <div class="flex items-center gap-1.5 md:order-last md:gap-2">
+      <a href={telHref} class="btn hidden px-3 text-ink lg:inline-flex">
+        <Icon name="phone" />{business.phoneDisplay}
+      </a>
+      <a href={telHref} class="btn btn-light hidden size-11 px-0 sm:inline-flex md:hidden" aria-label={`Call ${business.phoneDisplay}`}>
+        <Icon name="phone" class="size-5" />
+      </a>
+      <WaLink placement="header" class="btn btn-green size-11 px-0" aria-label="Chat on WhatsApp"><Icon name="chat" /></WaLink>
+      <button
+        type="button"
+        class="group btn btn-light size-11 px-0 md:hidden"
+        aria-expanded="false"
+        aria-controls="site-nav"
+        data-nav-toggle
+      >
+        <span class="sr-only">Menu</span>
+        <Icon name="menu" class="size-5 group-aria-expanded:hidden" />
+        <Icon name="close" class="hidden size-5 group-aria-expanded:block" />
+      </button>
+    </div>
+
+    <nav
+      id="site-nav"
+      aria-label="Main"
+      class="absolute inset-x-0 top-full max-md:hidden max-md:data-open:block md:static md:ml-auto"
+      data-nav
+    >
+      <ul
+        class="mx-4 flex flex-col gap-1 rounded-(--radius-card) border-2 border-ink bg-paper p-3 shadow-lg md:mx-0 md:flex-row md:gap-0 md:border-0 md:bg-transparent md:p-0 md:shadow-none"
+      >
+        {
+          links.map((l) => (
+            <li>
+              <a
+                href={l.href}
+                class="flex min-h-11 items-center rounded-full px-4 font-semibold text-ink no-underline hover:bg-white/10 md:px-3"
+              >
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+        <li class="md:hidden">
+          <a href={formHref} class="block rounded-full px-4 py-3 font-semibold text-ink no-underline hover:bg-white/10">
+            Plan a trip
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  import '../scripts/nav';
+</script>

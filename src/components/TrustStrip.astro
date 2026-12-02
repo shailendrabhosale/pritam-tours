@@ -1,0 +1,22 @@
+---
+// Trust strip (§6.2, D10): only claims with confirmed: true. Pending claims never render.
+import Icon from './Icon.astro';
+import { confirmedTrustClaims } from '../lib/catalog';
+---
+
+{
+  confirmedTrustClaims.length > 0 && (
+    <section aria-label="Why enquire with us" class="border-y border-white/10 bg-night text-ink">
+      <ul class="wrap grid gap-3 py-5 sm:grid-cols-3 sm:gap-6">
+        {confirmedTrustClaims.map((c) => (
+          <li class="flex items-center gap-3 font-semibold">
+            <span class="grid size-10 shrink-0 place-items-center rounded-full bg-sun text-plum">
+              <Icon name={c.icon} />
+            </span>
+            {c.text}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

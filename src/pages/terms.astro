@@ -1,0 +1,36 @@
+---
+// Draft terms (§6.1, D14). Needs owner approval before the Phase 6 gate (OPEN_QUESTIONS Q16). Not legal advice.
+import Base from '../layouts/Base.astro';
+import { business, telHref } from '../lib/catalog';
+---
+
+<Base
+  title="Terms | Pritam Tours and Travels"
+  description="How enquiries through this website work: the site takes enquiries only, and quotes and vehicles are confirmed directly with us."
+>
+  <article class="wrap prose-pt py-12 sm:py-16">
+    <h1 class="text-[clamp(2.25rem,1.6rem+2.5vw,3.5rem)]">Terms</h1>
+    <p class="mt-4 text-lg text-muted">Please read these short terms before you send an enquiry.</p>
+
+    <h2>Enquiries only</h2>
+    <p>
+      This website takes trip enquiries. Sending the form, or a WhatsApp message from this site, is an enquiry and not a
+      booking.
+    </p>
+
+    <h2>Quotes and vehicles</h2>
+    <p>
+      The site doesn't show fares. We reply with a quote after reviewing your trip details. The quote, the vehicle and
+      its availability are confirmed directly with us before any trip goes ahead.
+    </p>
+
+    <h2>Your details</h2>
+    <p>
+      Please give accurate trip and contact details so we can answer you. See our <a href="/privacy/">Privacy note</a> for
+      how we handle them.
+    </p>
+
+    <h2>Contact</h2>
+    <p>Questions about these terms? Call <a href={telHref}>{business.phoneDisplay}</a>.</p>
+  </article>
+</Base>

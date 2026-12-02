@@ -1,0 +1,65 @@
+---
+// Draft privacy note (§6.1, §10). Needs owner approval before the Phase 6 gate (OPEN_QUESTIONS Q7, Q16).
+// Not legal advice.
+import Base from '../layouts/Base.astro';
+import WaLink from '../components/WaLink.astro';
+import { business, telHref } from '../lib/catalog';
+
+const retentionDays = 365; // launch default (OPEN_QUESTIONS Q7)
+---
+
+<Base
+  title="Privacy | Pritam Tours and Travels"
+  description="What we collect when you send a trip enquiry, why, where it is kept, for how long, and how to ask us to delete it."
+>
+  <article class="wrap prose-pt py-12 sm:py-16">
+    <h1 class="text-[clamp(2.25rem,1.6rem+2.5vw,3.5rem)]">Privacy note</h1>
+    <p class="mt-4 text-lg text-muted">
+      This note explains what happens to the details you send us through the enquiry form.
+    </p>
+
+    <h2>What we collect</h2>
+    <p>When you send the form we receive what you type into it:</p>
+    <ul>
+      <li>your name and mobile number</li>
+      <li>
+        the trip type, pickup location, destination or places to visit, dates, pickup time and number of passengers
+      </li>
+      <li>your vehicle preference, any packages you picked, and your notes</li>
+    </ul>
+    <p>
+      We also record technical details that help us answer and protect the form: which page and button you used, the
+      campaign tags in the page address if there were any, the time you sent it, your browser's user-agent string, and a
+      one-way hash of your IP address. The enquiry record never contains your IP address itself.
+    </p>
+
+    <h2>Why we collect it</h2>
+    <p>
+      Only to answer your enquiry: to prepare a quote and to contact you about this trip. We don't sell your details or
+      use them for advertising, and this site has no analytics or advertising cookies.
+    </p>
+
+    <h2>Where it is kept</h2>
+    <p>
+      Your enquiry is saved in a database on our web hosting account. A copy may be sent to our own email inbox so no
+      enquiry is missed. When the form opens WhatsApp, the message you choose to send is handled by WhatsApp under its
+      own terms.
+    </p>
+    <p>To keep automated spam out, the form uses Cloudflare Turnstile, a check that runs in your browser.</p>
+
+    <h2>On your device</h2>
+    <p>
+      If the form can't reach our server, your browser keeps a copy of the enquiry for up to 24 hours so it can try
+      again on your next visit. It is removed as soon as we receive it, or after 24 hours.
+    </p>
+
+    <h2>How long we keep it</h2>
+    <p>We delete enquiry records {retentionDays} days after they are received.</p>
+
+    <h2>Asking us to delete your details</h2>
+    <p>
+      Message us on <WaLink placement="contact">WhatsApp</WaLink> or call <a href={telHref}>{business.phoneDisplay}</a>{' '}
+      and tell us the mobile number you used. We'll delete your enquiry and tell you when it's done.
+    </p>
+  </article>
+</Base>

@@ -1,0 +1,11 @@
+# LF everywhere: the code runs on Linux (CI, Hostinger LiteSpeed) even though local dev is Windows.
+* text=auto eol=lf
+
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.ico  binary
+*.woff binary
+*.woff2 binary

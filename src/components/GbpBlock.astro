@@ -1,0 +1,25 @@
+---
+// Google Business Profile block (D11): only when gbpUrl is set. No rating or review count, no review widget.
+import Icon from './Icon.astro';
+import { business } from '../lib/catalog';
+---
+
+{
+  business.gbpUrl && (
+    <section class="pb-16" aria-labelledby="gbp-title">
+      <div class="wrap">
+        <div class="card flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+          <h2 id="gbp-title" class="text-2xl">Find us on Google</h2>
+          <div class="flex flex-wrap gap-3">
+            <a class="btn btn-light" href={business.gbpUrl} target="_blank" rel="noopener noreferrer">See us on Google</a>
+            {business.mapsUrl && (
+              <a class="btn btn-light" href={business.mapsUrl} target="_blank" rel="noopener noreferrer">
+                <Icon name="map" />Get directions
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}

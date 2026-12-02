@@ -1,0 +1,35 @@
+---
+// Gated destination page (§6.1): built only when catalog.destinations[i].page === true, which needs
+// owner-approved unique copy of at least 150 words (enforced in tests/unit/catalog.test.ts). None at launch.
+import Base from '../../layouts/Base.astro';
+import DestinationArt from '../../components/DestinationArt.astro';
+import EnquiryForm from '../../components/EnquiryForm.astro';
+import { destinationPages, type Destination } from '../../lib/catalog';
+
+export function getStaticPaths() {
+  return destinationPages.map((destination) => ({ params: { slug: destination.slug }, props: { destination } }));
+}
+
+interface Props {
+  destination: Destination;
+}
+const { destination: d } = Astro.props;
+---
+
+<Base
+  title={`${d.name} trip enquiry | Pritam Tours and Travels`}
+  description={`Planning a trip to ${d.name}? Send your trip details for a personal quote.`}
+  hasForm
+>
+  <div class="wrap grid gap-10 py-10 lg:grid-cols-[1.1fr_1fr] lg:py-16">
+    <article class="prose-pt">
+      <p class="eyebrow">{d.region}</p>
+      <h1 class="mt-2 text-[clamp(2.25rem,1.4rem+3vw,3.75rem)]">Plan a trip to {d.name}</h1>
+      <DestinationArt theme={d.theme} class="my-6 h-auto w-full rounded-(--radius-card)" />
+      {d.longCopy?.map((p) => <p>{p}</p>)}
+    </article>
+    <div>
+      <EnquiryForm cta={`destination-${d.slug}`} prefill={{ destinationId: d.slug }} heading={`Plan your trip to ${d.name}`} />
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,25 @@
+---
+// Package checkboxes inside the form (§7.1, D6). Renders nothing while catalog.packages is empty.
+import { catalog } from '../lib/catalog';
+---
+
+{
+  catalog.packages.length > 0 && (
+    <fieldset id="package-picker" class="sm:col-span-2">
+      <legend class="field-label">
+        Packages <span class="font-normal text-muted">(optional)</span>
+      </legend>
+      <div class="grid gap-2 sm:grid-cols-2">
+        {catalog.packages.map((p) => (
+          <label class="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border-2 border-white/25 bg-white/5 px-3 py-2">
+            <input type="checkbox" name="packageIds" value={p.id} id={`pkg-${p.id}`} class="mt-1 size-5 accent-green" />
+            <span>
+              <span class="block font-semibold">{p.name}</span>
+              {p.duration && <span class="block text-sm text-muted">{p.duration}</span>}
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}

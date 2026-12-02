@@ -1,0 +1,13 @@
+---
+// Placement-tagged "WhatsApp us" link (§7.3a, D4). Built at build time; an unknown placement fails the build.
+import type { HTMLAttributes } from 'astro/types';
+import { directLink } from '../lib/whatsapp';
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'href'> {
+  placement: string;
+}
+
+const { placement, ...attrs } = Astro.props;
+---
+
+<a href={directLink(placement)} target="_blank" rel="noopener noreferrer" data-wa={placement} {...attrs}><slot /></a>

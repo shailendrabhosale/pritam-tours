@@ -1,0 +1,41 @@
+---
+// Route chips (D12): rendered only when catalog.routes is non-empty. No fares, no "₹/km".
+import { catalog } from '../lib/catalog';
+
+interface Props {
+  formHref: string;
+}
+const { formHref } = Astro.props;
+---
+
+{
+  catalog.routes.length > 0 && (
+    <section id="routes" class="scroll-mt-4 pb-16" aria-labelledby="routes-title">
+      <div class="wrap">
+        <h2 id="routes-title" class="text-2xl sm:text-3xl">Popular routes</h2>
+        <ul class="mt-5 flex flex-wrap gap-3">
+          {catalog.routes.map((r) => (
+            <li class="flex items-center gap-1 rounded-full border-2 border-ink bg-paper pr-1">
+              <a
+                href={formHref}
+                class="flex min-h-11 items-center rounded-full px-4 font-semibold text-ink no-underline"
+                data-cta={`route-${r.id}`}
+                data-prefill-trip="one_way"
+                data-prefill-pickup={r.from}
+                data-prefill-destination={r.destinationId ?? 'other'}
+                data-prefill-destination-other={r.destinationId ? undefined : r.to}
+              >
+                {r.from} → {r.to}
+              </a>
+              {r.page && (
+                <a href={`/routes/${r.id}/`} class="link inline-flex min-h-11 items-center rounded-full px-3 text-sm">
+                  Details<span class="sr-only"> for {r.from} to {r.to}</span>
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}

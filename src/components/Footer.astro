@@ -1,0 +1,37 @@
+---
+// Footer (§6.1): fixed disclaimer, Privacy and Terms always, social links only when set. No developer credit.
+import Logo from './Logo.astro';
+import WaLink from './WaLink.astro';
+import { business, telHref } from '../lib/catalog';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="bg-cream py-12">
+  <div class="wrap grid gap-8 md:grid-cols-[1.4fr_1fr]">
+    <div>
+      <Logo />
+      <p class="mt-4 max-w-md text-muted">
+        WhatsApp enquiries are not confirmed bookings. Fares are shared after reviewing your trip details.
+      </p>
+    </div>
+    <nav aria-label="Footer">
+      <ul class="grid gap-1 sm:grid-cols-2">
+        <li><a class="link inline-flex min-h-11 items-center" href={telHref}>Call {business.phoneDisplay}</a></li>
+        <li><WaLink placement="footer" class="link inline-flex min-h-11 items-center">Message us<span class="sr-only"> on WhatsApp</span></WaLink></li>
+        <li><a class="link inline-flex min-h-11 items-center" href="/privacy/">Privacy</a></li>
+        <li><a class="link inline-flex min-h-11 items-center" href="/terms/">Terms</a></li>
+        {
+          business.social.map((s) => (
+            <li>
+              <a class="link inline-flex min-h-11 items-center" href={s.url} target="_blank" rel="noopener noreferrer">
+                {s.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+  <p class="wrap mt-8 text-sm text-muted">© {year} {business.name}</p>
+</footer>

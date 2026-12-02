@@ -1,0 +1,361 @@
+{
+  "business": {
+    "name": "Pritam Tours and Travels",
+    "origin": "https://pritamtours.in",
+    "phoneDisplay": "+91 7083184709",
+    "phoneE164": "+917083184709",
+    "phoneJsonLd": "+91-7083184709",
+    "whatsapp": "917083184709",
+    "gbpUrl": null,
+    "mapsUrl": null,
+    "email": null,
+    "social": []
+  },
+  "tripTypes": [
+    {
+      "id": "round_trip",
+      "label": "Round Trip",
+      "title": "Round trip",
+      "blurb": "Travel to your destination and back on the dates you choose.",
+      "cta": "Enquire for a round trip"
+    },
+    {
+      "id": "one_way",
+      "label": "One Way",
+      "title": "One way",
+      "blurb": "A drop from your pickup point to one destination.",
+      "cta": "Enquire for a one-way trip"
+    },
+    {
+      "id": "sightseeing",
+      "label": "Sightseeing",
+      "title": "Sightseeing",
+      "blurb": "List the places you want to see and we'll quote for the whole trip.",
+      "cta": "Enquire for sightseeing"
+    }
+  ],
+  "defaultTripType": "round_trip",
+  "vehicles": [
+    {
+      "id": "suggest",
+      "label": "Suggest a vehicle for me",
+      "seats": null
+    },
+    {
+      "id": "seat_5",
+      "label": "5-seater car/SUV",
+      "seats": 5,
+      "seatsLabel": "5 seats",
+      "art": "car"
+    },
+    {
+      "id": "seat_7",
+      "label": "7-seater car/SUV",
+      "seats": 7,
+      "seatsLabel": "7 seats",
+      "art": "suv"
+    },
+    {
+      "id": "tt_12",
+      "label": "12-seater Tempo Traveller",
+      "seats": 12,
+      "seatsLabel": "12 seats",
+      "art": "van"
+    },
+    {
+      "id": "tt_17",
+      "label": "17-seater Tempo Traveller",
+      "seats": 17,
+      "seatsLabel": "17 seats",
+      "art": "van-long"
+    },
+    {
+      "id": "bus_50",
+      "label": "Bus (up to 50 seats)",
+      "seats": 50,
+      "seatsLabel": "Up to 50 seats",
+      "art": "bus"
+    }
+  ],
+  "destinations": [
+    {
+      "slug": "mahabaleshwar",
+      "name": "Mahabaleshwar",
+      "region": "Maharashtra",
+      "theme": "hill",
+      "blurb": "Plan a hill-station getaway in the Western Ghats.",
+      "page": false
+    },
+    {
+      "slug": "panchgani",
+      "name": "Panchgani",
+      "region": "Maharashtra",
+      "theme": "plateau",
+      "blurb": "Plan a drive up to this plateau town in the Sahyadri hills.",
+      "page": false
+    },
+    {
+      "slug": "lonavala",
+      "name": "Lonavala",
+      "region": "Maharashtra",
+      "theme": "monsoon",
+      "blurb": "Plan a weekend or monsoon trip to the ghats between Mumbai and Pune.",
+      "page": false
+    },
+    {
+      "slug": "khandala",
+      "name": "Khandala",
+      "region": "Maharashtra",
+      "theme": "ridge",
+      "blurb": "Plan a trip to the valley viewpoints along the Bhor Ghat.",
+      "page": false
+    },
+    {
+      "slug": "alibaug",
+      "name": "Alibaug",
+      "region": "Maharashtra",
+      "theme": "coast",
+      "blurb": "Plan a coastal trip to the beaches south of Mumbai.",
+      "page": false
+    },
+    {
+      "slug": "ganpatipule",
+      "name": "Ganpatipule",
+      "region": "Maharashtra",
+      "theme": "konkan",
+      "blurb": "Plan a Konkan coast trip to this temple and beach town.",
+      "page": false
+    },
+    {
+      "slug": "ratnagiri",
+      "name": "Ratnagiri",
+      "region": "Maharashtra",
+      "theme": "coast",
+      "blurb": "Plan a trip along the Konkan coast to Ratnagiri.",
+      "page": false
+    },
+    {
+      "slug": "tarkarli",
+      "name": "Tarkarli",
+      "region": "Maharashtra",
+      "theme": "sea",
+      "blurb": "Plan a beach trip to the southern Konkan coast.",
+      "page": false
+    },
+    {
+      "slug": "kolhapur",
+      "name": "Kolhapur",
+      "region": "Maharashtra",
+      "theme": "heritage",
+      "blurb": "Plan a trip to this historic city in south Maharashtra.",
+      "page": false
+    },
+    {
+      "slug": "nashik",
+      "name": "Nashik",
+      "region": "Maharashtra",
+      "theme": "vineyard",
+      "blurb": "Plan a trip to the vineyards and temples around Nashik.",
+      "page": false
+    },
+    {
+      "slug": "shirdi",
+      "name": "Shirdi",
+      "region": "Maharashtra",
+      "theme": "pilgrim",
+      "blurb": "Plan a pilgrimage trip to Shirdi.",
+      "page": false
+    },
+    {
+      "slug": "north-goa",
+      "name": "North Goa",
+      "region": "Goa",
+      "theme": "goa",
+      "blurb": "Plan a trip to the beaches and towns of North Goa.",
+      "page": false
+    },
+    {
+      "slug": "south-goa",
+      "name": "South Goa",
+      "region": "Goa",
+      "theme": "goa",
+      "blurb": "Plan a beach trip to South Goa.",
+      "page": false
+    },
+    {
+      "slug": "calangute",
+      "name": "Calangute",
+      "region": "Goa",
+      "theme": "goa",
+      "blurb": "Plan a trip to Calangute on the North Goa coast.",
+      "page": false
+    },
+    {
+      "slug": "baga",
+      "name": "Baga",
+      "region": "Goa",
+      "theme": "goa",
+      "blurb": "Plan a trip to Baga beach in North Goa.",
+      "page": false
+    },
+    {
+      "slug": "panaji",
+      "name": "Panaji",
+      "region": "Goa",
+      "theme": "city",
+      "blurb": "Plan a trip to Goa's capital on the Mandovi river.",
+      "page": false
+    },
+    {
+      "slug": "palolem",
+      "name": "Palolem",
+      "region": "Goa",
+      "theme": "goa",
+      "blurb": "Plan a trip to Palolem in South Goa.",
+      "page": false
+    }
+  ],
+  "packages": [],
+  "routes": [],
+  "faqs": [
+    {
+      "id": "is-booking",
+      "q": "Is this a booking?",
+      "a": "No. The form sends an enquiry. WhatsApp opens with your trip details ready, you press Send, and we reply on WhatsApp with a personal quote.",
+      "ownerApproved": false
+    },
+    {
+      "id": "get-fare",
+      "q": "How do I get a fare?",
+      "a": "Send the form. We quote each trip personally from your route, dates, trip type and number of passengers.",
+      "ownerApproved": false
+    },
+    {
+      "id": "vehicle-sizes",
+      "q": "Which vehicle sizes can I ask for?",
+      "a": "5 and 7-seater cars and SUVs, 12 and 17-seater Tempo Travellers, and buses up to 50 seats. Pick one in the form, or let us suggest one.",
+      "ownerApproved": false
+    },
+    {
+      "id": "several-stops",
+      "q": "Can I plan sightseeing with several stops?",
+      "a": "Yes. Choose Sightseeing and list the places in “Places to visit”.",
+      "ownerApproved": false
+    },
+    {
+      "id": "reply-time",
+      "q": "How soon will you reply?",
+      "a": "TODO(owner): typical reply time",
+      "ownerApproved": false
+    },
+    {
+      "id": "change-cancel",
+      "q": "How do I change or cancel an enquiry?",
+      "a": "Reply in the same WhatsApp chat, or call us on +91 7083184709.",
+      "ownerApproved": false
+    },
+    {
+      "id": "stored",
+      "q": "Do you store my details?",
+      "a": "Yes. We save your enquiry so we can answer it.",
+      "link": {
+        "href": "/privacy/",
+        "text": "Read the privacy note"
+      },
+      "ownerApproved": false
+    }
+  ],
+  "trustClaims": [
+    {
+      "id": "personal-quote",
+      "text": "Personal quote on WhatsApp",
+      "icon": "chat",
+      "confirmed": true
+    },
+    {
+      "id": "vehicle-range",
+      "text": "Vehicles from 5 to 50 seats",
+      "icon": "seats",
+      "confirmed": true
+    },
+    {
+      "id": "trip-types",
+      "text": "One-way, round trip & sightseeing",
+      "icon": "route",
+      "confirmed": true
+    },
+    {
+      "id": "always-open",
+      "text": "24/7 availability",
+      "icon": "clock",
+      "confirmed": false
+    },
+    {
+      "id": "verified-drivers",
+      "text": "Verified drivers",
+      "icon": "shield",
+      "confirmed": false
+    },
+    {
+      "id": "clean-vehicles",
+      "text": "Clean, sanitised vehicles",
+      "icon": "sparkle",
+      "confirmed": false
+    },
+    {
+      "id": "reply-time",
+      "text": "TODO(owner): Typical reply within <N> minutes",
+      "icon": "clock",
+      "confirmed": false
+    }
+  ],
+  "placements": [
+    "header",
+    "hero",
+    "hero-form",
+    "footer",
+    "noscript",
+    "mobile-bar",
+    "faq",
+    "contact",
+    "service-round_trip",
+    "service-one_way",
+    "service-sightseeing",
+    "destination-mahabaleshwar",
+    "destination-panchgani",
+    "destination-lonavala",
+    "destination-khandala",
+    "destination-alibaug",
+    "destination-ganpatipule",
+    "destination-ratnagiri",
+    "destination-tarkarli",
+    "destination-kolhapur",
+    "destination-nashik",
+    "destination-shirdi",
+    "destination-north-goa",
+    "destination-south-goa",
+    "destination-calangute",
+    "destination-baga",
+    "destination-panaji",
+    "destination-palolem",
+    "vehicle-seat_5",
+    "vehicle-seat_7",
+    "vehicle-tt_12",
+    "vehicle-tt_17",
+    "vehicle-bus_50"
+  ],
+  "limits": {
+    "pickupLocation": 120,
+    "destinationOther": 120,
+    "placesToVisit": 500,
+    "customerName": 100,
+    "notes": 500,
+    "passengersMin": 1,
+    "passengersMax": 50,
+    "packageIdsMax": 20,
+    "utm": 100,
+    "daysAhead": 365,
+    "maxWaUrl": 6000,
+    "bodyMaxBytes": 16384
+  }
+}

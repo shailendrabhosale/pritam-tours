@@ -1,0 +1,35 @@
+---
+// Sticky mobile bar (D9): Call · Plan trip · Chat (WhatsApp), below 768 px only. Hidden until JS shows it after
+// the hero, and hidden while the form is in view. Without JS the form's <noscript> block covers the same links.
+import Icon from './Icon.astro';
+import WaLink from './WaLink.astro';
+import { telHref } from '../lib/catalog';
+
+interface Props {
+  formHref: string;
+}
+const { formHref } = Astro.props;
+const item = 'flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-2xl px-2 text-sm font-semibold no-underline';
+---
+
+<nav
+  aria-label="Quick actions"
+  class="fixed inset-x-0 bottom-0 z-40 border-t border-white/15 bg-paper/90 backdrop-blur-md px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] transition-[translate,visibility] duration-200 not-data-visible:invisible not-data-visible:translate-y-full md:hidden"
+  data-action-bar
+>
+  <ul class="grid grid-cols-3 gap-2">
+    <li><a href={telHref} class:list={[item, 'text-ink']}><Icon name="phone" />Call</a></li>
+    <li>
+      <a href={formHref} class:list={[item, 'bg-action text-white']} data-cta="mobile-bar" data-get-quote>
+        <Icon name="map" />Plan trip
+      </a>
+    </li>
+    <li>
+      <WaLink placement="mobile-bar" class:list={[item, 'bg-green text-white']}><Icon name="chat" />Chat<span class="sr-only"> on WhatsApp</span></WaLink>
+    </li>
+  </ul>
+</nav>
+
+<script>
+  import '../scripts/action-bar';
+</script>

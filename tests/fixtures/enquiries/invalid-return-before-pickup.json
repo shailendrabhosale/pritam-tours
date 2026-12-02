@@ -1,0 +1,25 @@
+{
+  "about": "Return date earlier than the pickup date.",
+  "now": "2026-12-02T06:30:00Z",
+  "clientUuid": "1a2b3c4d-0000-4000-8000-000000000001",
+  "input": {
+    "tripType": "round_trip",
+    "pickupLocation": "Pune",
+    "destinationId": "alibaug",
+    "destinationOther": "",
+    "placesToVisit": "",
+    "pickupDate": "2026-12-10",
+    "pickupTime": "09:00",
+    "returnDate": "2026-12-08",
+    "passengers": "3",
+    "vehicle": "suggest",
+    "packageIds": [],
+    "cta": "hero-form",
+    "customerName": "Test",
+    "mobile": "9876543210",
+    "notes": ""
+  },
+  "errors": [
+    "returnDate"
+  ]
+}

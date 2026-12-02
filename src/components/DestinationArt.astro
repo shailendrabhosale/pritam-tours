@@ -1,0 +1,54 @@
+---
+// Inline SVG landscape art (§6.2), one variant per catalog theme. Generic shapes only: no real landmarks,
+// brands or vehicle models. Static; the hero (Hero.astro) has its own animated scene.
+import type { ArtTheme } from '../lib/catalog';
+
+interface Props {
+  theme?: ArtTheme;
+  class?: string;
+}
+
+const { theme = 'hill', class: cls = '' } = Astro.props;
+
+const C = {
+  sky: '#a8e7df', sun: '#ffd34f', cream: '#fff9e9', paper: '#fffefa', green: '#15866c', deep: '#0e5c4a',
+  ink: '#173b36', pink: '#f7a58b', orange: '#f07842', action: '#b94d2e',
+};
+
+// Sky colour and sun position per theme keep the 17 cards visually distinct.
+const sky: Record<ArtTheme, string> = {
+  hill: '#6fcbe0', plateau: '#ffb347', monsoon: '#8fb8cc', ridge: '#ff9a62', coast: '#4fc3d9', konkan: '#ffc26b',
+  sea: '#38b6d1', heritage: '#ff9a62', vineyard: '#ffc26b', pilgrim: '#ffa45c', goa: '#ff8a6b', city: '#7ea6ff',
+};
+const sun: Record<ArtTheme, [number, number, number]> = {
+  hill: [238, 52, 22], plateau: [80, 48, 20], monsoon: [250, 44, 16], ridge: [60, 56, 22], coast: [250, 60, 24],
+  konkan: [90, 64, 26], sea: [240, 48, 22], heritage: [250, 54, 22], vineyard: [70, 50, 22], pilgrim: [240, 52, 22],
+  goa: [160, 88, 30], city: [70, 50, 20],
+};
+
+const sea = (y: number) =>
+  `<rect y="${y}" width="320" height="${180 - y}" fill="${C.green}" opacity=".45"/><path d="M0 ${y + 14}q20-8 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0M0 ${y + 32}q20-8 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0" fill="none" stroke="${C.paper}" stroke-width="3" opacity=".7"/>`;
+const palm = (x: number, y: number) =>
+  `<path d="M${x} ${y}q-4-30 6-56" fill="none" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/><path d="M${x + 6} ${y - 56}q-20-6-30 6m30-6q-6-18-24-18m24 18q10-18 28-14m-28 14q22 0 28 16" fill="none" stroke="${C.deep}" stroke-width="6" stroke-linecap="round"/>`;
+const road = `<path d="M60 180q30-40 110-52t110-46" fill="none" stroke="${C.cream}" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round"/>`;
+
+const scenes: Record<ArtTheme, string> = {
+  hill: `<path d="M0 110q50-60 110-30t100-20 110 30v90H0z" fill="${C.green}" opacity=".55"/><path d="M0 140q70-50 150-10t170-10v60H0z" fill="${C.green}"/>${road}`,
+  plateau: `<path d="M0 118h40l34-44h150l30 40h66v66H0z" fill="${C.deep}"/><path d="M0 150q80-24 160-4t160-6v40H0z" fill="${C.green}"/><path d="M80 74h140" stroke="${C.sun}" stroke-width="3" opacity=".6"/>`,
+  monsoon: `<path d="M120 40a22 22 0 0 1 42-8 18 18 0 0 1 30 14H112a12 12 0 0 1 8-6z" fill="${C.paper}"/><path d="M130 62l-8 18m22-18-8 18m22-18-8 18m22-18-8 18" stroke="${C.green}" stroke-width="3" stroke-linecap="round" opacity=".6"/><path d="M0 120q60-50 130-14t190-24v98H0z" fill="${C.green}" opacity=".6"/><path d="M0 150q90-40 180-6t140-4v40H0z" fill="${C.green}"/><path d="M228 96v40" stroke="${C.paper}" stroke-width="5" opacity=".8"/>`,
+  ridge: `<path d="M0 130l50-60 30 30 50-70 50 64 30-30 60 60 50-20v76H0z" fill="${C.deep}"/><path d="M0 154q80-30 160-6t160-10v42H0z" fill="${C.green}"/>`,
+  coast: `${sea(108)}<path d="M0 150q90-22 180-8t140-6v44H0z" fill="${C.sun}" opacity=".55"/><path d="M250 112q14-16 34-8 12 4 14 14z" fill="${C.deep}"/>`,
+  konkan: `${sea(112)}<path d="M150 180q20-50 90-58t80-6v64z" fill="${C.green}"/>${palm(282, 128)}<path d="M200 122v-22l10-14 10 14v22z" fill="${C.pink}"/><path d="M210 86v-8" stroke="${C.action}" stroke-width="2"/>`,
+  sea: `${sea(100)}<path d="M150 104l24-44v44z" fill="${C.paper}"/><path d="M132 106h56l-8 12h-40z" fill="${C.action}"/><path d="M0 162q100-18 200-4t120-4v26H0z" fill="${C.sun}" opacity=".55"/>`,
+  heritage: `<path d="M0 150q80-20 160-6t160-6v42H0z" fill="${C.green}"/><path d="M60 150V96h20v-10h16v10h28V80l26-20 26 20v16h28V86h16v10h20v54z" fill="${C.pink}"/><path d="M150 150v-24a10 10 0 0 1 20 0v24zM96 116h12v14H96zm116 0h12v14h-12z" fill="${C.action}" opacity=".8"/>`,
+  vineyard: `<path d="M0 112q80-40 160-10t160-14v92H0z" fill="${C.green}"/><path d="M20 130q140-30 280 0M10 148q150-30 300 0M0 166q160-30 320 0" fill="none" stroke="${C.deep}" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round"/>`,
+  pilgrim: `<path d="M0 152q80-18 160-4t160-6v38H0z" fill="${C.green}"/><path d="M130 150V110l10-8V86l20-34 20 34v16l10 8v40z" fill="${C.orange}"/><path d="M160 52V34l16 6-16 6" fill="${C.action}"/><path d="M152 150v-20a8 8 0 0 1 16 0v20z" fill="${C.ink}" opacity=".5"/><path d="M60 150v-24h50v24zm150 0v-24h50v24z" fill="${C.pink}"/>`,
+  goa: `${sea(104)}<path d="M0 148q100-30 200-12t120 2v42H0z" fill="${C.sun}" opacity=".7"/>${palm(56, 150)}${palm(96, 156)}`,
+  city: `<path d="M0 120h30V84h24v36h16V64h30v56h20V90h26v30h174v60H0z" fill="${C.deep}" opacity=".75"/><path d="M0 132h320v48H0z" fill="${C.green}" opacity=".5"/><path d="M150 132q25-36 50 0t50 0 50 0" fill="none" stroke="${C.paper}" stroke-width="5"/><path d="M140 132h180" stroke="${C.paper}" stroke-width="5"/>`,
+};
+
+const [sx, sy, sr] = sun[theme];
+const card = `<rect width="320" height="180" fill="${sky[theme]}"/><circle cx="${sx}" cy="${sy}" r="${sr}" fill="${C.sun}"/>${scenes[theme]}`;
+---
+
+<svg class={cls} viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" set:html={card} />

@@ -1,0 +1,36 @@
+---
+// How it works (§6.1): three stops on a dotted route.
+const steps = [
+  { title: 'Pick your getaway', text: 'Choose a destination below, or tell us about your own.' },
+  { title: 'Share your plans', text: 'Your pickup point, dates and how many of you are travelling.' },
+  { title: 'Get a personal quote', text: 'Fares are shared after we review your trip details.' },
+];
+---
+
+<section id="how-it-works" class="scroll-mt-4 bg-linear-to-b from-cream via-deep to-cream py-16 sm:py-20" aria-labelledby="how-title">
+  <div class="wrap">
+    <p class="kicker">Three simple stops</p>
+    <h2 id="how-title" class="reveal-title section-title mt-3">How it works</h2>
+    <ol
+      class="route-draw relative mt-10 grid gap-8 md:grid-cols-3 md:before:absolute md:before:inset-x-[16%] md:before:top-7 md:before:border-t-4 md:before:border-dotted md:before:border-coral md:before:content-['']"
+    >
+      {
+        steps.map((s, i) => (
+          <li class="reveal relative text-center">
+            <span
+              class="step-num mx-auto grid size-16 place-items-center rounded-full bg-sun font-heading text-2xl font-extrabold text-plum ring-8 ring-deep"
+              aria-hidden="true"
+            >
+              {i + 1}
+            </span>
+            <h3 class="mt-4 text-xl">
+              <span class="sr-only">Step {i + 1}: </span>
+              {s.title}
+            </h3>
+            <p class="mx-auto mt-2 max-w-xs text-muted">{s.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

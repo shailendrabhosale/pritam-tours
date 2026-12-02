@@ -1,0 +1,549 @@
+{
+  "business": {
+    "name": "Pritam Tours and Travels",
+    "origin": "https://pritamtours.in",
+    "phoneDisplay": "+91 7083184709",
+    "phoneE164": "+917083184709",
+    "phoneJsonLd": "+91-7083184709",
+    "whatsapp": "917083184709",
+    "gbpUrl": "https://g.example.com/fixture-profile",
+    "mapsUrl": "https://maps.example.com/fixture-directions",
+    "email": null,
+    "social": [
+      {
+        "label": "Fixture social",
+        "url": "https://social.example.com/fixture"
+      }
+    ]
+  },
+  "tripTypes": [
+    {
+      "id": "round_trip",
+      "label": "Round Trip",
+      "title": "Round trip",
+      "blurb": "Travel to your destination and back on the dates you choose.",
+      "cta": "Enquire for a round trip"
+    },
+    {
+      "id": "one_way",
+      "label": "One Way",
+      "title": "One way",
+      "blurb": "A drop from your pickup point to one destination.",
+      "cta": "Enquire for a one-way trip"
+    },
+    {
+      "id": "sightseeing",
+      "label": "Sightseeing",
+      "title": "Sightseeing",
+      "blurb": "List the places you want to see and we'll quote for the whole trip.",
+      "cta": "Enquire for sightseeing"
+    }
+  ],
+  "defaultTripType": "round_trip",
+  "vehicles": [
+    {
+      "id": "suggest",
+      "label": "Suggest a vehicle for me",
+      "seats": null
+    },
+    {
+      "id": "seat_5",
+      "label": "5-seater car/SUV",
+      "seats": 5,
+      "seatsLabel": "5 seats",
+      "art": "car"
+    },
+    {
+      "id": "seat_7",
+      "label": "7-seater car/SUV",
+      "seats": 7,
+      "seatsLabel": "7 seats",
+      "art": "suv"
+    },
+    {
+      "id": "tt_12",
+      "label": "12-seater Tempo Traveller",
+      "seats": 12,
+      "seatsLabel": "12 seats",
+      "art": "van"
+    },
+    {
+      "id": "tt_17",
+      "label": "17-seater Tempo Traveller",
+      "seats": 17,
+      "seatsLabel": "17 seats",
+      "art": "van-long"
+    },
+    {
+      "id": "bus_50",
+      "label": "Bus (up to 50 seats)",
+      "seats": 50,
+      "seatsLabel": "Up to 50 seats",
+      "art": "bus"
+    }
+  ],
+  "destinations": [
+    {
+      "slug": "mahabaleshwar",
+      "name": "Mahabaleshwar",
+      "region": "Maharashtra",
+      "theme": "hill",
+      "blurb": "Plan a hill-station getaway in the Western Ghats.",
+      "page": true,
+      "longCopy": [
+        "Fixture destination copy. alpha0 alpha1 alpha2 alpha3 alpha4 alpha5 alpha6 alpha7 alpha8 alpha9 alpha10 alpha11 alpha12 alpha13 alpha14 alpha15 alpha16 alpha17 alpha18 alpha19 alpha20 alpha21 alpha22 alpha23 alpha24 alpha25 alpha26 alpha27 alpha28 alpha29 alpha30 alpha31 alpha32 alpha33 alpha34 alpha35 alpha36 alpha37 alpha38 alpha39 alpha40 alpha41 alpha42 alpha43 alpha44 alpha45 alpha46 alpha47 alpha48 alpha49 alpha50 alpha51 alpha52 alpha53 alpha54 alpha55 alpha56 alpha57 alpha58 alpha59 alpha60 alpha61 alpha62 alpha63 alpha64 alpha65 alpha66 alpha67 alpha68 alpha69 alpha70 alpha71 alpha72 alpha73 alpha74 alpha75 alpha76 alpha77 alpha78 alpha79.",
+        "More fixture copy. beta0 beta1 beta2 beta3 beta4 beta5 beta6 beta7 beta8 beta9 beta10 beta11 beta12 beta13 beta14 beta15 beta16 beta17 beta18 beta19 beta20 beta21 beta22 beta23 beta24 beta25 beta26 beta27 beta28 beta29 beta30 beta31 beta32 beta33 beta34 beta35 beta36 beta37 beta38 beta39 beta40 beta41 beta42 beta43 beta44 beta45 beta46 beta47 beta48 beta49 beta50 beta51 beta52 beta53 beta54 beta55 beta56 beta57 beta58 beta59 beta60 beta61 beta62 beta63 beta64 beta65 beta66 beta67 beta68 beta69 beta70 beta71 beta72 beta73 beta74 beta75 beta76 beta77 beta78 beta79."
+      ]
+    },
+    {
+      "slug": "panchgani",
+      "name": "Panchgani",
+      "region": "Maharashtra",
+      "theme": "plateau",
+      "blurb": "Plan a drive up to this plateau town in the Sahyadri hills.",
+      "page": false
+    },
+    {
+      "slug": "lonavala",
+      "name": "Lonavala",
+      "region": "Maharashtra",
+      "theme": "monsoon",
+      "blurb": "Plan a weekend or monsoon trip to the ghats between Mumbai and Pune.",
+      "page": false
+    },
+    {
+      "slug": "khandala",
+      "name": "Khandala",
+      "region": "Maharashtra",
+      "theme": "ridge",
+      "blurb": "Plan a trip to the valley viewpoints along the Bhor Ghat.",
+      "page": false
+    },
+    {
+      "slug": "alibaug",
+      "name": "Alibaug",
+      "region": "Maharashtra",
+      "theme": "coast",
+      "blurb": "Plan a coastal trip to the beaches south of Mumbai.",
+      "page": false
+    },
+    {
+      "slug": "ganpatipule",
+      "name": "Ganpatipule",
+      "region": "Maharashtra",
+      "theme": "konkan",
+      "blurb": "Plan a Konkan coast trip to this temple and beach town.",
+      "page": false
+    },
+    {
+      "slug": "ratnagiri",
+      "name": "Ratnagiri",
+      "region": "Maharashtra",
+      "theme": "coast",
+      "blurb": "Plan a trip along the Konkan coast to Ratnagiri.",
+      "page": false
+    },
+    {
+      "slug": "tarkarli",
+      "name": "Tarkarli",
+      "region": "Maharashtra",
+      "theme": "sea",
+      "blurb": "Plan a beach trip to the southern Konkan coast.",
+      "page": false
+    },
+    {
+      "slug": "kolhapur",
+      "name": "Kolhapur",
+      "region": "Maharashtra",
+      "theme": "heritage",
+      "blurb": "Plan a trip to this historic city in south Maharashtra.",
+      "page": false
+    },
+    {
+      "slug": "nashik",
+      "name": "Nashik",
+      "region": "Maharashtra",
+      "theme": "vineyard",
+      "blurb": "Plan a trip to the vineyards and temples around Nashik.",
+      "page": false
+    },
+    {
+      "slug": "shirdi",
+      "name": "Shirdi",
+      "region": "Maharashtra",
+      "theme": "pilgrim",
+      "blurb": "Plan a pilgrimage trip to Shirdi.",
+      "page": false
+    },
+    {
+      "slug": "north-goa",
+      "name": "North Goa",
+      "region": "Goa",
+      "theme": "goa",
+      "blurb": "Plan a trip to the beaches and towns of North Goa.",
+      "page": false
+    },
+    {
+      "slug": "south-goa",
+      "name": "South Goa",
+      "region": "Goa",
+      "theme": "goa",
+      "blurb": "Plan a beach trip to South Goa.",
+      "page": false
+    },
+    {
+      "slug": "calangute",
+      "name": "Calangute",
+      "region": "Goa",
+      "theme": "goa",
+      "blurb": "Plan a trip to Calangute on the North Goa coast.",
+      "page": false
+    },
+    {
+      "slug": "baga",
+      "name": "Baga",
+      "region": "Goa",
+      "theme": "goa",
+      "blurb": "Plan a trip to Baga beach in North Goa.",
+      "page": false
+    },
+    {
+      "slug": "panaji",
+      "name": "Panaji",
+      "region": "Goa",
+      "theme": "city",
+      "blurb": "Plan a trip to Goa's capital on the Mandovi river.",
+      "page": false
+    },
+    {
+      "slug": "palolem",
+      "name": "Palolem",
+      "region": "Goa",
+      "theme": "goa",
+      "blurb": "Plan a trip to Palolem in South Goa.",
+      "page": false
+    }
+  ],
+  "packages": [
+    {
+      "id": "fixture-pkg-a",
+      "name": "Fixture package A",
+      "summary": "Synthetic package for tests.",
+      "duration": "2 days"
+    },
+    {
+      "id": "fixture-pkg-b",
+      "name": "Fixture package B"
+    }
+  ],
+  "routes": [
+    {
+      "id": "fc-to-mahabaleshwar",
+      "from": "Fixture City",
+      "to": "Mahabaleshwar",
+      "destinationId": "mahabaleshwar",
+      "page": true,
+      "distanceKm": 100,
+      "driveTime": "2 hours",
+      "factsSource": "Test fixture, not real data",
+      "copy": [
+        "Fixture route copy for Mahabaleshwar. gamma0 gamma1 gamma2 gamma3 gamma4 gamma5 gamma6 gamma7 gamma8 gamma9 gamma10 gamma11 gamma12 gamma13 gamma14 gamma15 gamma16 gamma17 gamma18 gamma19 gamma20 gamma21 gamma22 gamma23 gamma24 gamma25 gamma26 gamma27 gamma28 gamma29 gamma30 gamma31 gamma32 gamma33 gamma34 gamma35 gamma36 gamma37 gamma38 gamma39 gamma40 gamma41 gamma42 gamma43 gamma44 gamma45 gamma46 gamma47 gamma48 gamma49 gamma50 gamma51 gamma52 gamma53 gamma54 gamma55 gamma56 gamma57 gamma58 gamma59 gamma60 gamma61 gamma62 gamma63 gamma64 gamma65 gamma66 gamma67 gamma68 gamma69 gamma70 gamma71 gamma72 gamma73 gamma74 gamma75 gamma76 gamma77 gamma78 gamma79 gamma80 gamma81 gamma82 gamma83 gamma84 gamma85 gamma86 gamma87 gamma88 gamma89 gamma90 gamma91 gamma92 gamma93 gamma94 gamma95 gamma96 gamma97 gamma98 gamma99 gamma100 gamma101 gamma102 gamma103 gamma104 gamma105 gamma106 gamma107 gamma108 gamma109 gamma110 gamma111 gamma112 gamma113 gamma114 gamma115 gamma116 gamma117 gamma118 gamma119 gamma120 gamma121 gamma122 gamma123 gamma124 gamma125 gamma126 gamma127 gamma128 gamma129 gamma130 gamma131 gamma132 gamma133 gamma134 gamma135 gamma136 gamma137 gamma138 gamma139 gamma140 gamma141 gamma142 gamma143 gamma144 gamma145 gamma146 gamma147 gamma148 gamma149 gamma150 gamma151 gamma152 gamma153 gamma154 gamma155 gamma156 gamma157 gamma158 gamma159.",
+        "Second paragraph. delta0 delta1 delta2 delta3 delta4 delta5 delta6 delta7 delta8 delta9 delta10 delta11 delta12 delta13 delta14 delta15 delta16 delta17 delta18 delta19 delta20 delta21 delta22 delta23 delta24 delta25 delta26 delta27 delta28 delta29 delta30 delta31 delta32 delta33 delta34 delta35 delta36 delta37 delta38 delta39 delta40 delta41 delta42 delta43 delta44 delta45 delta46 delta47 delta48 delta49 delta50 delta51 delta52 delta53 delta54 delta55 delta56 delta57 delta58 delta59 delta60 delta61 delta62 delta63 delta64 delta65 delta66 delta67 delta68 delta69 delta70 delta71 delta72 delta73 delta74 delta75 delta76 delta77 delta78 delta79 delta80 delta81 delta82 delta83 delta84 delta85 delta86 delta87 delta88 delta89 delta90 delta91 delta92 delta93 delta94 delta95 delta96 delta97 delta98 delta99 delta100 delta101 delta102 delta103 delta104 delta105 delta106 delta107 delta108 delta109 delta110 delta111 delta112 delta113 delta114 delta115 delta116 delta117 delta118 delta119 delta120 delta121 delta122 delta123 delta124 delta125 delta126 delta127 delta128 delta129 delta130 delta131 delta132 delta133 delta134 delta135 delta136 delta137 delta138 delta139 delta140 delta141 delta142 delta143 delta144 delta145 delta146 delta147 delta148 delta149."
+      ],
+      "faqs": [
+        {
+          "q": "Fixture route question 0 for Mahabaleshwar?",
+          "a": "Fixture answer 0."
+        },
+        {
+          "q": "Fixture route question 1 for Mahabaleshwar?",
+          "a": "Fixture answer 1."
+        },
+        {
+          "q": "Fixture route question 2 for Mahabaleshwar?",
+          "a": "Fixture answer 2."
+        },
+        {
+          "q": "Fixture route question 3 for Mahabaleshwar?",
+          "a": "Fixture answer 3."
+        }
+      ]
+    },
+    {
+      "id": "fc-to-lonavala",
+      "from": "Fixture City",
+      "to": "Lonavala",
+      "destinationId": "lonavala",
+      "page": true,
+      "distanceKm": 101,
+      "driveTime": "3 hours",
+      "factsSource": "Test fixture, not real data",
+      "copy": [
+        "Fixture route copy for Lonavala. gamma0 gamma1 gamma2 gamma3 gamma4 gamma5 gamma6 gamma7 gamma8 gamma9 gamma10 gamma11 gamma12 gamma13 gamma14 gamma15 gamma16 gamma17 gamma18 gamma19 gamma20 gamma21 gamma22 gamma23 gamma24 gamma25 gamma26 gamma27 gamma28 gamma29 gamma30 gamma31 gamma32 gamma33 gamma34 gamma35 gamma36 gamma37 gamma38 gamma39 gamma40 gamma41 gamma42 gamma43 gamma44 gamma45 gamma46 gamma47 gamma48 gamma49 gamma50 gamma51 gamma52 gamma53 gamma54 gamma55 gamma56 gamma57 gamma58 gamma59 gamma60 gamma61 gamma62 gamma63 gamma64 gamma65 gamma66 gamma67 gamma68 gamma69 gamma70 gamma71 gamma72 gamma73 gamma74 gamma75 gamma76 gamma77 gamma78 gamma79 gamma80 gamma81 gamma82 gamma83 gamma84 gamma85 gamma86 gamma87 gamma88 gamma89 gamma90 gamma91 gamma92 gamma93 gamma94 gamma95 gamma96 gamma97 gamma98 gamma99 gamma100 gamma101 gamma102 gamma103 gamma104 gamma105 gamma106 gamma107 gamma108 gamma109 gamma110 gamma111 gamma112 gamma113 gamma114 gamma115 gamma116 gamma117 gamma118 gamma119 gamma120 gamma121 gamma122 gamma123 gamma124 gamma125 gamma126 gamma127 gamma128 gamma129 gamma130 gamma131 gamma132 gamma133 gamma134 gamma135 gamma136 gamma137 gamma138 gamma139 gamma140 gamma141 gamma142 gamma143 gamma144 gamma145 gamma146 gamma147 gamma148 gamma149 gamma150 gamma151 gamma152 gamma153 gamma154 gamma155 gamma156 gamma157 gamma158 gamma159.",
+        "Second paragraph. delta0 delta1 delta2 delta3 delta4 delta5 delta6 delta7 delta8 delta9 delta10 delta11 delta12 delta13 delta14 delta15 delta16 delta17 delta18 delta19 delta20 delta21 delta22 delta23 delta24 delta25 delta26 delta27 delta28 delta29 delta30 delta31 delta32 delta33 delta34 delta35 delta36 delta37 delta38 delta39 delta40 delta41 delta42 delta43 delta44 delta45 delta46 delta47 delta48 delta49 delta50 delta51 delta52 delta53 delta54 delta55 delta56 delta57 delta58 delta59 delta60 delta61 delta62 delta63 delta64 delta65 delta66 delta67 delta68 delta69 delta70 delta71 delta72 delta73 delta74 delta75 delta76 delta77 delta78 delta79 delta80 delta81 delta82 delta83 delta84 delta85 delta86 delta87 delta88 delta89 delta90 delta91 delta92 delta93 delta94 delta95 delta96 delta97 delta98 delta99 delta100 delta101 delta102 delta103 delta104 delta105 delta106 delta107 delta108 delta109 delta110 delta111 delta112 delta113 delta114 delta115 delta116 delta117 delta118 delta119 delta120 delta121 delta122 delta123 delta124 delta125 delta126 delta127 delta128 delta129 delta130 delta131 delta132 delta133 delta134 delta135 delta136 delta137 delta138 delta139 delta140 delta141 delta142 delta143 delta144 delta145 delta146 delta147 delta148 delta149."
+      ],
+      "faqs": [
+        {
+          "q": "Fixture route question 0 for Lonavala?",
+          "a": "Fixture answer 0."
+        },
+        {
+          "q": "Fixture route question 1 for Lonavala?",
+          "a": "Fixture answer 1."
+        },
+        {
+          "q": "Fixture route question 2 for Lonavala?",
+          "a": "Fixture answer 2."
+        },
+        {
+          "q": "Fixture route question 3 for Lonavala?",
+          "a": "Fixture answer 3."
+        }
+      ]
+    },
+    {
+      "id": "fc-to-alibaug",
+      "from": "Fixture City",
+      "to": "Alibaug",
+      "destinationId": "alibaug",
+      "page": true,
+      "distanceKm": 102,
+      "driveTime": "4 hours",
+      "factsSource": "Test fixture, not real data",
+      "copy": [
+        "Fixture route copy for Alibaug. gamma0 gamma1 gamma2 gamma3 gamma4 gamma5 gamma6 gamma7 gamma8 gamma9 gamma10 gamma11 gamma12 gamma13 gamma14 gamma15 gamma16 gamma17 gamma18 gamma19 gamma20 gamma21 gamma22 gamma23 gamma24 gamma25 gamma26 gamma27 gamma28 gamma29 gamma30 gamma31 gamma32 gamma33 gamma34 gamma35 gamma36 gamma37 gamma38 gamma39 gamma40 gamma41 gamma42 gamma43 gamma44 gamma45 gamma46 gamma47 gamma48 gamma49 gamma50 gamma51 gamma52 gamma53 gamma54 gamma55 gamma56 gamma57 gamma58 gamma59 gamma60 gamma61 gamma62 gamma63 gamma64 gamma65 gamma66 gamma67 gamma68 gamma69 gamma70 gamma71 gamma72 gamma73 gamma74 gamma75 gamma76 gamma77 gamma78 gamma79 gamma80 gamma81 gamma82 gamma83 gamma84 gamma85 gamma86 gamma87 gamma88 gamma89 gamma90 gamma91 gamma92 gamma93 gamma94 gamma95 gamma96 gamma97 gamma98 gamma99 gamma100 gamma101 gamma102 gamma103 gamma104 gamma105 gamma106 gamma107 gamma108 gamma109 gamma110 gamma111 gamma112 gamma113 gamma114 gamma115 gamma116 gamma117 gamma118 gamma119 gamma120 gamma121 gamma122 gamma123 gamma124 gamma125 gamma126 gamma127 gamma128 gamma129 gamma130 gamma131 gamma132 gamma133 gamma134 gamma135 gamma136 gamma137 gamma138 gamma139 gamma140 gamma141 gamma142 gamma143 gamma144 gamma145 gamma146 gamma147 gamma148 gamma149 gamma150 gamma151 gamma152 gamma153 gamma154 gamma155 gamma156 gamma157 gamma158 gamma159.",
+        "Second paragraph. delta0 delta1 delta2 delta3 delta4 delta5 delta6 delta7 delta8 delta9 delta10 delta11 delta12 delta13 delta14 delta15 delta16 delta17 delta18 delta19 delta20 delta21 delta22 delta23 delta24 delta25 delta26 delta27 delta28 delta29 delta30 delta31 delta32 delta33 delta34 delta35 delta36 delta37 delta38 delta39 delta40 delta41 delta42 delta43 delta44 delta45 delta46 delta47 delta48 delta49 delta50 delta51 delta52 delta53 delta54 delta55 delta56 delta57 delta58 delta59 delta60 delta61 delta62 delta63 delta64 delta65 delta66 delta67 delta68 delta69 delta70 delta71 delta72 delta73 delta74 delta75 delta76 delta77 delta78 delta79 delta80 delta81 delta82 delta83 delta84 delta85 delta86 delta87 delta88 delta89 delta90 delta91 delta92 delta93 delta94 delta95 delta96 delta97 delta98 delta99 delta100 delta101 delta102 delta103 delta104 delta105 delta106 delta107 delta108 delta109 delta110 delta111 delta112 delta113 delta114 delta115 delta116 delta117 delta118 delta119 delta120 delta121 delta122 delta123 delta124 delta125 delta126 delta127 delta128 delta129 delta130 delta131 delta132 delta133 delta134 delta135 delta136 delta137 delta138 delta139 delta140 delta141 delta142 delta143 delta144 delta145 delta146 delta147 delta148 delta149."
+      ],
+      "faqs": [
+        {
+          "q": "Fixture route question 0 for Alibaug?",
+          "a": "Fixture answer 0."
+        },
+        {
+          "q": "Fixture route question 1 for Alibaug?",
+          "a": "Fixture answer 1."
+        },
+        {
+          "q": "Fixture route question 2 for Alibaug?",
+          "a": "Fixture answer 2."
+        },
+        {
+          "q": "Fixture route question 3 for Alibaug?",
+          "a": "Fixture answer 3."
+        }
+      ]
+    },
+    {
+      "id": "fc-to-shirdi",
+      "from": "Fixture City",
+      "to": "Shirdi",
+      "destinationId": "shirdi",
+      "page": true,
+      "distanceKm": 103,
+      "driveTime": "5 hours",
+      "factsSource": "Test fixture, not real data",
+      "copy": [
+        "Fixture route copy for Shirdi. gamma0 gamma1 gamma2 gamma3 gamma4 gamma5 gamma6 gamma7 gamma8 gamma9 gamma10 gamma11 gamma12 gamma13 gamma14 gamma15 gamma16 gamma17 gamma18 gamma19 gamma20 gamma21 gamma22 gamma23 gamma24 gamma25 gamma26 gamma27 gamma28 gamma29 gamma30 gamma31 gamma32 gamma33 gamma34 gamma35 gamma36 gamma37 gamma38 gamma39 gamma40 gamma41 gamma42 gamma43 gamma44 gamma45 gamma46 gamma47 gamma48 gamma49 gamma50 gamma51 gamma52 gamma53 gamma54 gamma55 gamma56 gamma57 gamma58 gamma59 gamma60 gamma61 gamma62 gamma63 gamma64 gamma65 gamma66 gamma67 gamma68 gamma69 gamma70 gamma71 gamma72 gamma73 gamma74 gamma75 gamma76 gamma77 gamma78 gamma79 gamma80 gamma81 gamma82 gamma83 gamma84 gamma85 gamma86 gamma87 gamma88 gamma89 gamma90 gamma91 gamma92 gamma93 gamma94 gamma95 gamma96 gamma97 gamma98 gamma99 gamma100 gamma101 gamma102 gamma103 gamma104 gamma105 gamma106 gamma107 gamma108 gamma109 gamma110 gamma111 gamma112 gamma113 gamma114 gamma115 gamma116 gamma117 gamma118 gamma119 gamma120 gamma121 gamma122 gamma123 gamma124 gamma125 gamma126 gamma127 gamma128 gamma129 gamma130 gamma131 gamma132 gamma133 gamma134 gamma135 gamma136 gamma137 gamma138 gamma139 gamma140 gamma141 gamma142 gamma143 gamma144 gamma145 gamma146 gamma147 gamma148 gamma149 gamma150 gamma151 gamma152 gamma153 gamma154 gamma155 gamma156 gamma157 gamma158 gamma159.",
+        "Second paragraph. delta0 delta1 delta2 delta3 delta4 delta5 delta6 delta7 delta8 delta9 delta10 delta11 delta12 delta13 delta14 delta15 delta16 delta17 delta18 delta19 delta20 delta21 delta22 delta23 delta24 delta25 delta26 delta27 delta28 delta29 delta30 delta31 delta32 delta33 delta34 delta35 delta36 delta37 delta38 delta39 delta40 delta41 delta42 delta43 delta44 delta45 delta46 delta47 delta48 delta49 delta50 delta51 delta52 delta53 delta54 delta55 delta56 delta57 delta58 delta59 delta60 delta61 delta62 delta63 delta64 delta65 delta66 delta67 delta68 delta69 delta70 delta71 delta72 delta73 delta74 delta75 delta76 delta77 delta78 delta79 delta80 delta81 delta82 delta83 delta84 delta85 delta86 delta87 delta88 delta89 delta90 delta91 delta92 delta93 delta94 delta95 delta96 delta97 delta98 delta99 delta100 delta101 delta102 delta103 delta104 delta105 delta106 delta107 delta108 delta109 delta110 delta111 delta112 delta113 delta114 delta115 delta116 delta117 delta118 delta119 delta120 delta121 delta122 delta123 delta124 delta125 delta126 delta127 delta128 delta129 delta130 delta131 delta132 delta133 delta134 delta135 delta136 delta137 delta138 delta139 delta140 delta141 delta142 delta143 delta144 delta145 delta146 delta147 delta148 delta149."
+      ],
+      "faqs": [
+        {
+          "q": "Fixture route question 0 for Shirdi?",
+          "a": "Fixture answer 0."
+        },
+        {
+          "q": "Fixture route question 1 for Shirdi?",
+          "a": "Fixture answer 1."
+        },
+        {
+          "q": "Fixture route question 2 for Shirdi?",
+          "a": "Fixture answer 2."
+        },
+        {
+          "q": "Fixture route question 3 for Shirdi?",
+          "a": "Fixture answer 3."
+        }
+      ]
+    },
+    {
+      "id": "fc-to-fixture-hills",
+      "from": "Fixture City",
+      "to": "Fixture Hills",
+      "destinationId": null,
+      "page": true,
+      "distanceKm": 104,
+      "driveTime": "6 hours",
+      "factsSource": "Test fixture, not real data",
+      "copy": [
+        "Fixture route copy for Fixture Hills. gamma0 gamma1 gamma2 gamma3 gamma4 gamma5 gamma6 gamma7 gamma8 gamma9 gamma10 gamma11 gamma12 gamma13 gamma14 gamma15 gamma16 gamma17 gamma18 gamma19 gamma20 gamma21 gamma22 gamma23 gamma24 gamma25 gamma26 gamma27 gamma28 gamma29 gamma30 gamma31 gamma32 gamma33 gamma34 gamma35 gamma36 gamma37 gamma38 gamma39 gamma40 gamma41 gamma42 gamma43 gamma44 gamma45 gamma46 gamma47 gamma48 gamma49 gamma50 gamma51 gamma52 gamma53 gamma54 gamma55 gamma56 gamma57 gamma58 gamma59 gamma60 gamma61 gamma62 gamma63 gamma64 gamma65 gamma66 gamma67 gamma68 gamma69 gamma70 gamma71 gamma72 gamma73 gamma74 gamma75 gamma76 gamma77 gamma78 gamma79 gamma80 gamma81 gamma82 gamma83 gamma84 gamma85 gamma86 gamma87 gamma88 gamma89 gamma90 gamma91 gamma92 gamma93 gamma94 gamma95 gamma96 gamma97 gamma98 gamma99 gamma100 gamma101 gamma102 gamma103 gamma104 gamma105 gamma106 gamma107 gamma108 gamma109 gamma110 gamma111 gamma112 gamma113 gamma114 gamma115 gamma116 gamma117 gamma118 gamma119 gamma120 gamma121 gamma122 gamma123 gamma124 gamma125 gamma126 gamma127 gamma128 gamma129 gamma130 gamma131 gamma132 gamma133 gamma134 gamma135 gamma136 gamma137 gamma138 gamma139 gamma140 gamma141 gamma142 gamma143 gamma144 gamma145 gamma146 gamma147 gamma148 gamma149 gamma150 gamma151 gamma152 gamma153 gamma154 gamma155 gamma156 gamma157 gamma158 gamma159.",
+        "Second paragraph. delta0 delta1 delta2 delta3 delta4 delta5 delta6 delta7 delta8 delta9 delta10 delta11 delta12 delta13 delta14 delta15 delta16 delta17 delta18 delta19 delta20 delta21 delta22 delta23 delta24 delta25 delta26 delta27 delta28 delta29 delta30 delta31 delta32 delta33 delta34 delta35 delta36 delta37 delta38 delta39 delta40 delta41 delta42 delta43 delta44 delta45 delta46 delta47 delta48 delta49 delta50 delta51 delta52 delta53 delta54 delta55 delta56 delta57 delta58 delta59 delta60 delta61 delta62 delta63 delta64 delta65 delta66 delta67 delta68 delta69 delta70 delta71 delta72 delta73 delta74 delta75 delta76 delta77 delta78 delta79 delta80 delta81 delta82 delta83 delta84 delta85 delta86 delta87 delta88 delta89 delta90 delta91 delta92 delta93 delta94 delta95 delta96 delta97 delta98 delta99 delta100 delta101 delta102 delta103 delta104 delta105 delta106 delta107 delta108 delta109 delta110 delta111 delta112 delta113 delta114 delta115 delta116 delta117 delta118 delta119 delta120 delta121 delta122 delta123 delta124 delta125 delta126 delta127 delta128 delta129 delta130 delta131 delta132 delta133 delta134 delta135 delta136 delta137 delta138 delta139 delta140 delta141 delta142 delta143 delta144 delta145 delta146 delta147 delta148 delta149."
+      ],
+      "faqs": [
+        {
+          "q": "Fixture route question 0 for Fixture Hills?",
+          "a": "Fixture answer 0."
+        },
+        {
+          "q": "Fixture route question 1 for Fixture Hills?",
+          "a": "Fixture answer 1."
+        },
+        {
+          "q": "Fixture route question 2 for Fixture Hills?",
+          "a": "Fixture answer 2."
+        },
+        {
+          "q": "Fixture route question 3 for Fixture Hills?",
+          "a": "Fixture answer 3."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "id": "is-booking",
+      "q": "Is this a booking?",
+      "a": "No. The form sends an enquiry. WhatsApp opens with your trip details ready, you press Send, and we reply on WhatsApp with a personal quote.",
+      "ownerApproved": true
+    },
+    {
+      "id": "get-fare",
+      "q": "How do I get a fare?",
+      "a": "Send the form. We quote each trip personally from your route, dates, trip type and number of passengers.",
+      "ownerApproved": true
+    },
+    {
+      "id": "vehicle-sizes",
+      "q": "Which vehicle sizes can I ask for?",
+      "a": "5 and 7-seater cars and SUVs, 12 and 17-seater Tempo Travellers, and buses up to 50 seats. Pick one in the form, or let us suggest one.",
+      "ownerApproved": true
+    },
+    {
+      "id": "several-stops",
+      "q": "Can I plan sightseeing with several stops?",
+      "a": "Yes. Choose Sightseeing and list the places in “Places to visit”.",
+      "ownerApproved": true
+    },
+    {
+      "id": "reply-time",
+      "q": "How soon will you reply?",
+      "a": "TODO(owner): typical reply time",
+      "ownerApproved": false
+    },
+    {
+      "id": "change-cancel",
+      "q": "How do I change or cancel an enquiry?",
+      "a": "Reply in the same WhatsApp chat, or call us on +91 7083184709.",
+      "ownerApproved": true
+    },
+    {
+      "id": "stored",
+      "q": "Do you store my details?",
+      "a": "Yes. We save your enquiry so we can answer it.",
+      "link": {
+        "href": "/privacy/",
+        "text": "Read the privacy note"
+      },
+      "ownerApproved": true
+    }
+  ],
+  "trustClaims": [
+    {
+      "id": "personal-quote",
+      "text": "Personal quote on WhatsApp",
+      "icon": "chat",
+      "confirmed": true
+    },
+    {
+      "id": "vehicle-range",
+      "text": "Vehicles from 5 to 50 seats",
+      "icon": "seats",
+      "confirmed": true
+    },
+    {
+      "id": "trip-types",
+      "text": "One-way, round trip & sightseeing",
+      "icon": "route",
+      "confirmed": true
+    },
+    {
+      "id": "always-open",
+      "text": "24/7 availability",
+      "icon": "clock",
+      "confirmed": false
+    },
+    {
+      "id": "verified-drivers",
+      "text": "Verified drivers",
+      "icon": "shield",
+      "confirmed": false
+    },
+    {
+      "id": "clean-vehicles",
+      "text": "Clean, sanitised vehicles",
+      "icon": "sparkle",
+      "confirmed": false
+    },
+    {
+      "id": "reply-time",
+      "text": "TODO(owner): Typical reply within <N> minutes",
+      "icon": "clock",
+      "confirmed": false
+    }
+  ],
+  "placements": [
+    "header",
+    "hero",
+    "hero-form",
+    "footer",
+    "noscript",
+    "mobile-bar",
+    "faq",
+    "contact",
+    "service-round_trip",
+    "service-one_way",
+    "service-sightseeing",
+    "destination-mahabaleshwar",
+    "destination-panchgani",
+    "destination-lonavala",
+    "destination-khandala",
+    "destination-alibaug",
+    "destination-ganpatipule",
+    "destination-ratnagiri",
+    "destination-tarkarli",
+    "destination-kolhapur",
+    "destination-nashik",
+    "destination-shirdi",
+    "destination-north-goa",
+    "destination-south-goa",
+    "destination-calangute",
+    "destination-baga",
+    "destination-panaji",
+    "destination-palolem",
+    "vehicle-seat_5",
+    "vehicle-seat_7",
+    "vehicle-tt_12",
+    "vehicle-tt_17",
+    "vehicle-bus_50",
+    "route-fc-to-mahabaleshwar",
+    "route-fc-to-lonavala",
+    "route-fc-to-alibaug",
+    "route-fc-to-shirdi",
+    "route-fc-to-fixture-hills",
+    "package-fixture-pkg-a",
+    "package-fixture-pkg-b"
+  ],
+  "limits": {
+    "pickupLocation": 120,
+    "destinationOther": 120,
+    "placesToVisit": 500,
+    "customerName": 100,
+    "notes": 500,
+    "passengersMin": 1,
+    "passengersMax": 50,
+    "packageIdsMax": 20,
+    "utm": 100,
+    "daysAhead": 365,
+    "maxWaUrl": 6000,
+    "bodyMaxBytes": 16384
+  }
+}

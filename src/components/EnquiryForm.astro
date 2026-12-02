@@ -1,0 +1,211 @@
+---
+// The one enquiry form on a page (§4, §7.1). The island (src/scripts/enquiry-form.ts) adds validation,
+// prefill, Turnstile and the WhatsApp handoff; it reads the rules' catalog slice from #enquiry-config.
+import TripTabs from './TripTabs.astro';
+import PackagePicker from './PackagePicker.astro';
+import WaLink from './WaLink.astro';
+import { catalog, regions, telHref, business, type TripTypeId } from '../lib/catalog';
+import { formConfig } from '../lib/form-config';
+
+interface Props {
+  /** Static prefill for gated destination and route pages. */
+  prefill?: { trip?: TripTypeId; pickup?: string; destinationId?: string; destinationOther?: string };
+  /** Default `cta` placement for this form (§7.1). */
+  cta?: string;
+  heading?: string;
+}
+
+const { prefill = {}, cta = 'hero-form', heading = 'Where to next?' } = Astro.props;
+if (!catalog.placements.includes(cta)) throw new Error(`Unknown form cta "${cta}"`);
+const L = catalog.limits;
+// Escape "<" so no catalog string can close the script element.
+const config = JSON.stringify(formConfig(catalog)).replace(/</g, '\\u003c');
+// Cloudflare's always-passes test key until the real widget exists (DECISIONS P4, OPEN_QUESTIONS Q17).
+const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY || '1x00000000000000000000AA';
+---
+
+<form
+  id="enquiry"
+  method="post"
+  class="glass relative scroll-mt-4 overflow-hidden p-5 before:absolute before:inset-x-0 before:top-0 before:h-1.5 before:bg-linear-to-r before:from-pink before:via-orange before:to-sun before:content-[''] sm:p-7"
+  aria-labelledby="enquiry-title"
+  novalidate
+  data-cta-default={cta}
+>
+  <h2 id="enquiry-title" class="text-3xl">{heading}</h2>
+  <p class="mt-1 mb-5 text-muted">Tell us about the trip you have in mind and we'll put together a personal quote.</p>
+
+  <div
+    id="enquiry-errors"
+    class="mb-5 rounded-xl border-2 border-action bg-paper p-4"
+    tabindex="-1"
+    role="group"
+    aria-labelledby="enquiry-errors-title"
+    hidden
+  ></div>
+
+  <noscript>
+    <p class="mb-5 rounded-xl bg-white/10 p-4">
+      This form needs JavaScript. You can call us on <a class="link" href={telHref}>{business.phoneDisplay}</a>{' '}
+      or <WaLink placement="noscript" class="link">message us on WhatsApp</WaLink>.
+    </p>
+  </noscript>
+
+  <div class="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+    <div class="sm:col-span-2">
+      <TripTabs selected={prefill.trip} />
+      <p class="hint empty:mt-0" id="trip-note" aria-live="polite"></p>
+    </div>
+
+    <div class="sm:col-span-2">
+      <label class="field-label" for="pickupLocation">Pickup location</label>
+      <input
+        class="field"
+        id="pickupLocation"
+        name="pickupLocation"
+        type="text"
+        maxlength={L.pickupLocation}
+        required
+        value={prefill.pickup}
+        aria-describedby="pickupLocation-hint"
+      />
+      <p class="hint" id="pickupLocation-hint">Area or landmark</p>
+    </div>
+
+    <div class="sm:col-span-2" data-trip="round_trip one_way">
+      <label class="field-label" for="destinationId">Destination</label>
+      <select class="field" id="destinationId" name="destinationId" required>
+        <option value="" selected={!prefill.destinationId}>Choose a destination</option>
+        {
+          regions.map((r) => (
+            <optgroup label={r}>
+              {catalog.destinations
+                .filter((d) => d.region === r)
+                .map((d) => (
+                  <option value={d.slug} selected={d.slug === prefill.destinationId}>
+                    {d.name}
+                  </option>
+                ))}
+            </optgroup>
+          ))
+        }
+        <option value="other" selected={prefill.destinationId === 'other'}>Somewhere else</option>
+      </select>
+    </div>
+
+    <div class="sm:col-span-2" data-trip="round_trip one_way" data-when-other>
+      <label class="field-label" for="destinationOther">Where to?</label>
+      <input
+        class="field"
+        id="destinationOther"
+        name="destinationOther"
+        type="text"
+        maxlength={L.destinationOther}
+        value={prefill.destinationOther}
+      />
+    </div>
+
+    <div class="sm:col-span-2" data-trip="sightseeing">
+      <label class="field-label" for="placesToVisit">Places to visit</label>
+      <textarea class="field" id="placesToVisit" name="placesToVisit" maxlength={L.placesToVisit} rows="3"
+      ></textarea>
+    </div>
+
+    <div>
+      <label class="field-label" for="pickupDate">Pickup date</label>
+      <input class="field" id="pickupDate" name="pickupDate" type="date" pattern="\d{4}-\d{2}-\d{2}" required />
+    </div>
+    <div>
+      <label class="field-label" for="pickupTime">Pickup time</label>
+      <input class="field" id="pickupTime" name="pickupTime" type="time" required />
+    </div>
+
+    <div data-trip="round_trip">
+      <label class="field-label" for="returnDate">Return date</label>
+      <input class="field" id="returnDate" name="returnDate" type="date" pattern="\d{4}-\d{2}-\d{2}" required />
+    </div>
+    <div>
+      <label class="field-label" for="passengers">Passengers</label>
+      <input
+        class="field"
+        id="passengers"
+        name="passengers"
+        type="number"
+        inputmode="numeric"
+        min={L.passengersMin}
+        max={L.passengersMax}
+        step="1"
+        required
+      />
+    </div>
+
+    <div class="sm:col-span-2">
+      <label class="field-label" for="vehicle">Vehicle <span class="font-normal text-muted">(optional)</span></label>
+      <select class="field" id="vehicle" name="vehicle" aria-describedby="vehicle-hint">
+        {catalog.vehicles.map((v) => <option value={v.id}>{v.label}</option>)}
+      </select>
+      <p class="hint" id="vehicle-hint" hidden>That's more passengers than this vehicle seats; we'll suggest a suitable one.</p>
+    </div>
+
+    <PackagePicker />
+
+    <div>
+      <label class="field-label" for="customerName">Your name</label>
+      <input
+        class="field"
+        id="customerName"
+        name="customerName"
+        type="text"
+        autocomplete="name"
+        maxlength={L.customerName}
+        required
+      />
+    </div>
+    <div>
+      <label class="field-label" for="mobile">Mobile number</label>
+      <input
+        class="field"
+        id="mobile"
+        name="mobile"
+        type="tel"
+        inputmode="tel"
+        autocomplete="tel-national"
+        maxlength="20"
+        required
+        aria-describedby="mobile-hint"
+      />
+      <p class="hint" id="mobile-hint">10-digit Indian mobile number</p>
+    </div>
+
+    <div class="sm:col-span-2">
+      <label class="field-label" for="notes">Notes <span class="font-normal text-muted">(optional)</span></label>
+      <textarea class="field" id="notes" name="notes" maxlength={L.notes} rows="3"></textarea>
+    </div>
+  </div>
+
+  {/* Honeypot (§8.2): hidden from people and assistive tech, filled only by bots. */}
+  <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+    <label for="website">Website</label>
+    <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+  <div data-turnstile data-sitekey={sitekey}></div>
+
+  <button type="submit" class="btn btn-action mt-6 w-full text-lg">Send trip enquiry</button>
+
+  <p class="mt-4 text-sm text-muted">
+    This opens WhatsApp with your enquiry ready. Review it and press Send there — this is not a confirmed booking.
+  </p>
+  <p class="mt-2 text-sm text-muted">
+    Your details are saved to answer this enquiry. See our <a class="link" href="/privacy/">Privacy note</a> and <a
+      class="link"
+      href="/terms/">Terms</a
+    >.
+  </p>
+
+  <div id="enquiry-status" class="mt-4" aria-live="polite"></div>
+  <script is:inline type="application/json" id="enquiry-config" set:html={config} />
+</form>
+
+<script>
+  import '../scripts/enquiry-form';
+</script>
