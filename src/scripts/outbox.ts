@@ -58,7 +58,10 @@ export async function send(lead: Lead, token: string): Promise<boolean> {
       body,
     });
     const s = res.status;
-    if (s === 403) return ((await res.json().catch(() => ({}))) as { error?: string }).error !== 'turnstile';
+    if (s === 403) {
+      const b = (await res.json().catch(() => null)) as { errors?: { turnstile?: unknown } } | null;
+      return b?.errors?.turnstile === undefined;
+    }
     return (s >= 200 && s < 300) || [400, 405, 413, 415, 422].includes(s);
   } catch {
     return false;

@@ -1,6 +1,6 @@
 // The build gate must catch each defect class it promises (§11, D13, D15): run it on tiny crafted dist folders.
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -16,22 +16,26 @@ const head = (path: string, csp = CSP) =>
   `<meta http-equiv="content-security-policy" content="${csp}">`;
 const page = (path: string, body: string) => `<!doctype html><html lang="en"><head>${head(path)}</head><body>${body}</body></html>`;
 
-function run(files: Record<string, string>) {
+function run(files: Record<string, string | undefined>, extraEnv: Record<string, string> = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'pt-check-dist-'));
   dirs.push(dir);
   for (const [p, content] of Object.entries(files)) {
+    if (content === undefined) continue;
     mkdirSync(dirname(join(dir, p)), { recursive: true });
     writeFileSync(join(dir, p), content);
   }
-  const { PT_CATALOG: _c, SITE_URL: _s, ...env } = process.env;
+  const { PT_CATALOG: _c, SITE_URL: _s, SITE_ENV: _e, ...env } = process.env;
   const r = spawnSync(process.execPath, ['scripts/check-dist.mjs'], {
-    env: { ...env, PT_OUT_DIR: dir },
+    env: { ...env, ...extraEnv, PT_OUT_DIR: dir },
     encoding: 'utf8',
   });
   return { ok: r.status === 0, out: `${r.stdout}${r.stderr}` };
 }
 
+const htaccess = readFileSync('public/.htaccess', 'utf8');
 const good = {
+  '.htaccess': htaccess,
+  '_astro/.htaccess': readFileSync('public/_astro/.htaccess', 'utf8'),
   'index.html': page('/', `<main id="top"><a href="#top">top</a> <a href="/privacy/">P</a> <a href="${directLink('header')}">WA</a></main>`),
   'privacy/index.html': page('/privacy/', '<a href="/#top">home</a>'),
 };
@@ -65,15 +69,35 @@ describe('check-dist', () => {
     ['a CSP missing object-src', { 'index.html': `<!doctype html><html><head>${head('/', "default-src 'self'")}</head><body></body></html>` }, 'CSP lacks "object-src'],
     ['JSON-LD with a rating', { 'index.html': page('/', '<script type="application/ld+json">{"@type":"TravelAgency","aggregateRating":{}}</script>') }, 'JSON-LD contains "aggregateRating"'],
     ['a bare # href', { 'index.html': page('/', '<a href="#">x</a>') }, 'bare "#"'],
+    ['a missing root .htaccess', { ...good, '.htaccess': undefined }, 'missing .htaccess'],
+    ['a root .htaccess without COOP', { ...good, '.htaccess': htaccess.replace('same-origin-allow-popups', 'unsafe-none') }, 'lacks Cross-Origin-Opener-Policy'],
+    ['COOP same-origin', { ...good, '.htaccess': `${htaccess}
+Header set Cross-Origin-Opener-Policy "same-origin"
+` }, 'breaks the wa.me popup'],
+    ['a non-immutable _astro cache', { ...good, '_astro/.htaccess': 'Header set Cache-Control "no-cache"' }, '_astro/.htaccess lacks'],
+    ['an api/ without its deny rules', { ...good, 'api/enquiry.php': '<?php' }, 'missing api/.htaccess'],
+    ["PHPMailer's runnable OAuth helper", { ...good, 'api/_lib/vendor/phpmailer/phpmailer/get_oauth_token.php': '<?php' }, 'runnable vendor script'],
     ['a missing CSP meta', { 'index.html': '<title>T</title><meta name="description" content="d"><link rel="canonical" href="https://pritamtours.in/">' }, 'missing CSP meta'],
   ])('fails on %s', (_name, files, message) => {
-    const r = run(files as Record<string, string>);
+    const r = run(files as Record<string, string | undefined>);
     expect(r.ok).toBe(false);
     expect(r.out).toContain(message);
   });
 
   it('allows the planned Config.php class file', () => {
-    expect(run({ ...good, 'api/_lib/Config.php': '<?php' }).out).toContain('check-dist: OK');
+    const api = {
+      'api/.htaccess': readFileSync('public/api/.htaccess', 'utf8'),
+      'api/_lib/.htaccess': readFileSync('public/api/_lib/.htaccess', 'utf8'),
+    };
+    expect(run({ ...good, ...api, 'api/_lib/Config.php': '<?php' }).out).toContain('check-dist: OK');
+  });
+
+  it('fails a production build that ships the Turnstile test site key, and only that one', () => {
+    const withKey = { ...good, 'index.html': page('/', '<main id="top"><form data-sitekey="1x00000000000000000000AA"></form></main>') };
+    const prod = run(withKey, { SITE_ENV: 'production' });
+    expect(prod.ok).toBe(false);
+    expect(prod.out).toContain('Turnstile test site key in a production build');
+    expect(run(withKey, { SITE_ENV: 'staging' }).ok).toBe(true);
   });
 
   it('allows SVG namespaces and the Turnstile host', () => {

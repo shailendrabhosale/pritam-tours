@@ -1,0 +1,6 @@
+# Library, cron scripts, catalog copy and vendor: never served (§8.1). Inside <FilesMatch> so the parent's
+# FilesMatch grant for enquiry.php/health.php can't apply to a same-named file down here.
+<FilesMatch ".">
+  Require all denied
+</FilesMatch>
+Require all denied

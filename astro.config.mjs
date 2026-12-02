@@ -61,5 +61,7 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     resolve: { alias: { '@catalog': catalogPath } },
+    // Dev loop (§12): `php -S 127.0.0.1:8081 -t public` answers the island's POSTs.
+    server: { proxy: { '/api': 'http://127.0.0.1:8081' } },
   },
 });

@@ -66,7 +66,7 @@ export function normaliseText(s: string, multiline = false): string {
 
 /** §7.2 mobile: the bare 10 digits when the input is an Indian mobile number, otherwise the cleaned input. */
 export function normaliseMobile(s: string): string {
-  let m = normaliseText(s).replace(/[\s()-]/g, '');
+  let m = normaliseText(s).replace(/[ ()-]/g, '');
   if (m.startsWith('+91')) m = m.slice(3);
   else if (m.length === 12 && m.startsWith('91')) m = m.slice(2);
   else if (m.length === 11 && m.startsWith('0')) m = m.slice(1);

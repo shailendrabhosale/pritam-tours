@@ -1,0 +1,8 @@
+# Only the two entry points are reachable (§8.1). Phase 4 hardens and verifies this on staging.
+Options -Indexes
+<FilesMatch ".">
+  Require all denied
+</FilesMatch>
+<FilesMatch "^(enquiry|health)\.php$">
+  Require all granted
+</FilesMatch>

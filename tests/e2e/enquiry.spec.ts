@@ -160,6 +160,15 @@ test.describe('form behaviour (§9.1)', () => {
     await field(page, 'mobile').blur();
     await expect(field(page, 'mobile')).toHaveValue('9876543210');
   });
+
+  test('a page left open past IST midnight refreshes the date min when it comes back (§9.5)', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-02T18:29:00Z') }); // 23:59 IST
+    await page.goto('/');
+    await expect(field(page, 'pickupDate')).toHaveAttribute('min', '2026-12-02');
+    await page.clock.setSystemTime(new Date('2026-12-02T18:31:00Z')); // 00:01 IST, 3 Dec
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await expect(field(page, 'pickupDate')).toHaveAttribute('min', '2026-12-03');
+  });
 });
 
 test.describe('prefill (§9.1)', () => {

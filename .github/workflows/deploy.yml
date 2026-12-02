@@ -1,0 +1,126 @@
+# Deploy (master prompt §14). Staging: automatically after CI passes on main. Production: manual only, through
+# the `production` environment (required reviewer, OPEN_QUESTIONS Q18). Rollback: run "production" again with an
+# older ref (or re-run an older staging deploy).
+#
+# Environment secrets (per environment): FTP_HOST, FTP_USER, FTP_PASSWORD, REMOTE_ROOT (the site's public_html).
+# Environment variables: staging STAGING_HTPASSWD (absolute path of the .htpasswd hPanel created, outside the
+# web root); production TURNSTILE_SITEKEY.
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit, tag or branch to build for production
+        required: true
+        default: main
+
+permissions:
+  contents: read
+  actions: read # download the CI run's artifact
+
+concurrency:
+  group: deploy-${{ github.event_name == 'workflow_dispatch' && 'production' || 'staging' }}
+  cancel-in-progress: false
+
+jobs:
+  staging:
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: staging
+      url: https://staging.pritamtours.in
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist-staging
+          path: dist/
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Staging-only rules (noindex + basic auth)
+        env:
+          HTPASSWD: ${{ vars.STAGING_HTPASSWD }}
+        run: |
+          test -n "$HTPASSWD" || { echo "vars.STAGING_HTPASSWD is not set"; exit 1; }
+          cat >> dist/.htaccess <<EOF
+
+          # --- staging only (deploy.yml) ---
+          <IfModule mod_headers.c>
+            Header always set X-Robots-Tag "noindex, nofollow"
+          </IfModule>
+          AuthType Basic
+          AuthName "Pritam Tours staging"
+          AuthUserFile "$HTPASSWD"
+          Require valid-user
+          EOF
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+      - name: Upload (FTPS)
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          REMOTE_ROOT: ${{ secrets.REMOTE_ROOT }}
+        run: bash scripts/deploy-ftps.sh
+      - name: Smoke
+        env:
+          SMOKE_AUTH: ${{ secrets.STAGING_BASIC_AUTH }}
+        run: bash scripts/smoke.sh https://staging.pritamtours.in
+
+  production:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: https://pritamtours.in
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.5"
+          extensions: intl, mbstring
+          tools: composer:v2
+          coverage: none
+      - run: npm ci
+      - name: Runtime vendor (no dev packages)
+        run: |
+          COMPOSER_VENDOR_DIR=public/api/_lib/vendor composer install --no-dev --classmap-authoritative --no-interaction --no-progress
+          rm -f public/api/_lib/vendor/phpmailer/phpmailer/get_oauth_token.php
+      - name: Production build (check-dist refuses the Turnstile test key)
+        run: npm run build
+        env:
+          SITE_URL: https://pritamtours.in
+          SITE_ENV: production
+          PUBLIC_TURNSTILE_SITEKEY: ${{ vars.TURNSTILE_SITEKEY }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist-production
+          path: dist/
+          include-hidden-files: true
+          retention-days: 90
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+      - name: Upload (FTPS)
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          REMOTE_ROOT: ${{ secrets.REMOTE_ROOT }}
+        run: bash scripts/deploy-ftps.sh
+      - name: Smoke
+        run: bash scripts/smoke.sh https://pritamtours.in

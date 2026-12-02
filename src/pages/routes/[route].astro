@@ -6,7 +6,7 @@ import Base from '../../layouts/Base.astro';
 import EnquiryForm from '../../components/EnquiryForm.astro';
 import VehicleCards from '../../components/VehicleCards.astro';
 import JsonLd from '../../components/JsonLd.astro';
-import { business, routePages, type Route } from '../../lib/catalog';
+import { routePages, type Route } from '../../lib/catalog';
 
 export function getStaticPaths() {
   return routePages.map((route) => ({ params: { route: route.id }, props: { route } }));
@@ -21,8 +21,8 @@ const related = routePages.filter((x) => x.id !== r.id).slice(0, 4);
 const breadcrumb = {
   '@type': 'BreadcrumbList',
   itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: `${business.origin}/` },
-    { '@type': 'ListItem', position: 2, name: 'Routes', item: `${business.origin}/#routes` },
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Routes', item: new URL('/#routes', Astro.site).href },
     { '@type': 'ListItem', position: 3, name },
   ],
 };

@@ -18,3 +18,10 @@ playwright-report/
 # Generated copy of src/data/catalog.json (scripts/sync-catalog.mjs) and Composer vendor dir (Phase 3).
 public/api/_lib/catalog.json
 public/api/_lib/vendor/
+
+# Composer dev install (DECISIONS P19); CI installs --no-dev into public/api/_lib/vendor.
+vendor/
+
+# PHPUnit result cache
+.phpunit.result.cache
+.phpunit.cache/

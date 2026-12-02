@@ -1,0 +1,40 @@
+{
+  "about": "NBSP and ideographic spaces trimmed like JS trim(); combining accent composed (NFC); Devanagari drop; blank lines trimmed from notes; brackets in the mobile.",
+  "now": "2026-12-02T06:30:00Z",
+  "clientUuid": "1a2b3c4d-0000-4000-8000-000000000001",
+  "input": {
+    "tripType": "one_way",
+    "pickupLocation": "\u00a0 Pune\u3000",
+    "destinationId": "other",
+    "destinationOther": "\u092e\u0939\u093e\u092c\u0933\u0947\u0936\u094d\u0935\u0930",
+    "placesToVisit": "",
+    "pickupDate": "2026-12-05",
+    "pickupTime": "23:59",
+    "returnDate": "",
+    "passengers": " 3 ",
+    "vehicle": "suggest",
+    "packageIds": [],
+    "cta": "hero-form",
+    "customerName": "Te\u0301st Four",
+    "mobile": "(98765) 43210",
+    "notes": "\n\nFirst line\n  second  line \n\n"
+  },
+  "expected": {
+    "tripType": "one_way",
+    "pickupLocation": "Pune",
+    "destinationId": "other",
+    "destinationOther": "\u092e\u0939\u093e\u092c\u0933\u0947\u0936\u094d\u0935\u0930",
+    "placesToVisit": null,
+    "pickupDate": "2026-12-05",
+    "pickupTime": "23:59",
+    "returnDate": null,
+    "passengers": 3,
+    "vehicle": "suggest",
+    "packageIds": [],
+    "cta": "hero-form",
+    "customerName": "T\u00e9st Four",
+    "mobile": "9876543210",
+    "notes": "First line\n second line"
+  },
+  "message": "Hello Pritam Tours and Travels, I'd like a quote for this trip.\nRef: PT-1A2B3C4D\nTrip: One Way\nName: T\u00e9st Four\nMobile: 9876543210\nPickup: Pune\nDrop: \u092e\u0939\u093e\u092c\u0933\u0947\u0936\u094d\u0935\u0930\nDate: 05 Dec 2026, 11:59 PM\nPassengers: 3\nNotes: First line\n   second line"
+}

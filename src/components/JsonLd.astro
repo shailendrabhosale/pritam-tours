@@ -13,7 +13,7 @@ const sameAs = [business.gbpUrl, ...business.social.map((s) => s.url)].filter((u
 const agency: Record<string, unknown> = {
   '@type': 'TravelAgency',
   name: business.name,
-  url: `${business.origin}/`,
+  url: new URL('/', Astro.site).href, // the build's site, like the canonical (staging points at staging)
   telephone: business.phoneJsonLd,
 };
 if (sameAs.length) agency.sameAs = sameAs;

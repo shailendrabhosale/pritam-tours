@@ -67,9 +67,11 @@ describe('send: drop the lead only on a final answer', () => {
     expect(await send(lead(1), 't')).toBe(false);
   });
   it('403 turnstile → keep; any other 403 → drop', async () => {
-    respond(403, '{"error":"turnstile"}');
+    respond(403, '{"ok":false,"errors":{"turnstile":"failed"}}');
     expect(await send(lead(1), 't')).toBe(false);
-    respond(403, '{"error":"origin"}');
+    respond(403, '{"ok":false,"errors":{"origin":"forbidden"}}');
+    expect(await send(lead(1), 't')).toBe(true);
+    respond(403, 'null');
     expect(await send(lead(1), 't')).toBe(true);
     respond(403, '<html>blocked</html>');
     expect(await send(lead(1), 't')).toBe(true);

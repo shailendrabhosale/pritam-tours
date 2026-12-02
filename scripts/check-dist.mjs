@@ -65,12 +65,43 @@ for (const f of files) {
   if (base === 'config.php') fail(`config.php inside dist: ${r}`);
   if (/^\.env/i.test(base)) fail(`.env file inside dist: ${r}`);
   if (/^diag-.*\.php$/i.test(base)) fail(`diagnostics file inside dist: ${r}`);
+  // PHPMailer's OAuth helper is a runnable script with no PT_APP guard; CI deletes it after composer install.
+  if (base === 'get_oauth_token.php') fail(`runnable vendor script inside dist: ${r}`);
   if (/^api\/_lib\/vendor\/(phpunit|phpstan|sebastian|theseer|phar-io|myclabs|nikic)\//.test(r)) fail(`dev package in vendor: ${r}`);
 }
 const installed = join(DIST, 'api/_lib/vendor/composer/installed.json');
 if (existsSync(installed)) {
   const devNames = JSON.parse(readFileSync(installed, 'utf8'))['dev-package-names'] ?? [];
   if (devNames.length) fail(`vendor has dev packages: ${devNames.join(', ')}`);
+}
+
+// ---------- 1b. server rules that must ship (§8.1, §10); verified with curl -I on staging ----------
+const SERVER_RULES = {
+  '.htaccess': [
+    'Options -Indexes', 'ErrorDocument 404 /404.html', 'RedirectMatch 404', 'Strict-Transport-Security', 'X-Content-Type-Options "nosniff"',
+    'Referrer-Policy "strict-origin-when-cross-origin"', 'Permissions-Policy', `frame-ancestors 'none'`,
+    'X-Frame-Options "DENY"', 'Cross-Origin-Opener-Policy "same-origin-allow-popups"', 'unset X-Powered-By',
+  ],
+  '_astro/.htaccess': ['max-age=31536000, immutable'],
+  'api/.htaccess': ['Options -Indexes', 'Require all denied', '^(enquiry|health)\\.php$'],
+  'api/_lib/.htaccess': ['<FilesMatch ".">', 'Require all denied'],
+};
+for (const [file, needles] of Object.entries(SERVER_RULES)) {
+  if (file.startsWith('api/') && !existsSync(join(DIST, 'api'))) continue; // crafted test dists without PHP
+  const p = join(DIST, file);
+  if (!existsSync(p)) { fail(`missing ${file}`); continue; }
+  const text = readFileSync(p, 'utf8');
+  for (const n of needles) if (!text.includes(n)) fail(`${file} lacks ${n}`);
+}
+if (existsSync(join(DIST, '.htaccess')) && /Cross-Origin-Opener-Policy "same-origin"/.test(readFileSync(join(DIST, '.htaccess'), 'utf8'))) {
+  fail('.htaccess sets COOP same-origin, which breaks the wa.me popup (§9.3)');
+}
+
+// A production build must carry a real Turnstile site key, never Cloudflare's always-pass test key (P18d).
+if (process.env.SITE_ENV === 'production') {
+  for (const f of files.filter((f) => f.endsWith('.html'))) {
+    if (readFileSync(f, 'utf8').includes('1x00000000000000000000AA')) fail(`Turnstile test site key in a production build: ${rel(f)}`);
+  }
 }
 
 // ---------- 2. text-wide scans (hosts, http://, localhost, WhatsApp numbers) ----------
@@ -83,7 +114,9 @@ const allowedHosts = new Set([SITE.host, 'challenges.cloudflare.com', 'wa.me', '
 for (const u of [catalog.business.gbpUrl, catalog.business.mapsUrl, ...catalog.business.social.map((s) => s.url)]) {
   if (u) allowedHosts.add(new URL(u).host);
 }
-for (const f of files.filter((f) => /\.(html|css|js|mjs|xml|txt|json|svg|webmanifest)$/.test(f))) {
+// api/_lib/catalog.json is the PHP side's copy of src/data/catalog.json: never served (deny-all .htaccess) and
+// byte-identical by test, so its brand origin isn't a reference from the built site.
+for (const f of files.filter((f) => /\.(html|css|js|mjs|xml|txt|json|svg|webmanifest)$/.test(f) && rel(f) !== 'api/_lib/catalog.json')) {
   const r = rel(f);
   // CSS comments (e.g. Tailwind's license banner) are not references.
   const raw = readFileSync(f, 'utf8');

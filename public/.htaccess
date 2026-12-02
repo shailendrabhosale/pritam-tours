@@ -1,0 +1,42 @@
+# Site-wide rules for LiteSpeed on Hostinger (master prompt §10). Verify each line on staging with curl -I.
+# HTTPS itself is hPanel's "Force HTTPS" toggle: a .htaccess HTTPS redirect behind the TLS-terminating CDN
+# can loop (§9.5).
+
+Options -Indexes
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # www → apex, keeping the path and query (staging. and other subdomains are untouched).
+  RewriteCond %{HTTP_HOST} ^www\.pritamtours\.in$ [NC]
+  RewriteRule ^ https://pritamtours.in%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+# Never serve dotfiles or dot-directories anywhere in the path (except ACME's .well-known), docs, SQL,
+# Composer or PHP tooling files.
+RedirectMatch 404 "/\.(?!well-known/)"
+<FilesMatch "^\.(?!well-known)">
+  Require all denied
+</FilesMatch>
+<FilesMatch "(\.(md|sql|lock|neon|dist|bak|log|ini)|^composer\.json|^phpunit\.xml|^config\.php)$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  # HSTS ramp (§10): 300 at launch → 86400 after a week → 31536000 after a month. No includeSubDomains or
+  # preload yet. Browsers ignore it on plain-http responses.
+  Header always set Strict-Transport-Security "max-age=300"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  # frame-ancestors is ignored in <meta> CSP; header and meta CSP intersect, so this adds only this rule.
+  Header always set Content-Security-Policy "frame-ancestors 'none'"
+  Header always set X-Frame-Options "DENY"
+  # Not same-origin: the enquiry form opens the wa.me popup itself (§9.3).
+  Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
+  Header always unset X-Powered-By
+  Header unset X-Powered-By
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

@@ -1,0 +1,4 @@
+# Hashed build assets never change under the same name (§10).
+<IfModule mod_headers.c>
+  Header set Cache-Control "public, max-age=31536000, immutable"
+</IfModule>

@@ -1,0 +1,34 @@
+{
+  "name": "pritamtours/api",
+  "description": "Enquiry endpoint for pritamtours.in (master prompt §8).",
+  "type": "project",
+  "license": "proprietary",
+  "require": {
+    "php": ">=8.5",
+    "ext-curl": "*",
+    "ext-intl": "*",
+    "ext-json": "*",
+    "ext-mbstring": "*",
+    "ext-pdo": "*",
+    "phpmailer/phpmailer": "^7.3"
+  },
+  "autoload": {
+    "psr-4": { "Pt\\": "public/api/_lib/" },
+    "exclude-from-classmap": ["public/api/_lib/cron/"]
+  },
+  "autoload-dev": {
+    "psr-4": { "Pt\\Tests\\": "tests/php/" }
+  },
+  "config": {
+    "platform": { "php": "8.5.13" },
+    "sort-packages": true
+  },
+  "scripts": {
+    "test": "phpunit",
+    "stan": "phpstan analyse --memory-limit=1G"
+  },
+  "require-dev": {
+    "phpstan/phpstan": "^2.3",
+    "phpunit/phpunit": "^13.4"
+  }
+}

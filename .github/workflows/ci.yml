@@ -1,0 +1,89 @@
+# CI on every push and PR (master prompt §14). On main it also uploads the staging build that deploy.yml ships.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      db: # matches Phase 0 (MariaDB 11.8.9 on Hostinger)
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: devroot # test-only, same as docker-compose.yml
+          MARIADB_DATABASE: pritam_test
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=2s --health-retries=30
+    env:
+      PT_CONFIG: ${{ github.workspace }}/tests/php/config.test.php
+      PT_DB_HOST: 127.0.0.1
+      PT_AUTOLOAD: ${{ github.workspace }}/vendor/autoload.php
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # 1. Node: install, astro check, Vitest
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+
+      # 2. PHP (the hPanel minor): dev install to ./vendor, PHPStan, PHPUnit against the DB service
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.5"
+          extensions: intl, mbstring, pdo_mysql
+          tools: composer:v2
+          coverage: none
+      - run: composer install --no-interaction --no-progress
+      - run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+      - run: vendor/bin/phpunit
+
+      # 3. Production vendor inside the web tree (P19b), then the build gate
+      - name: Runtime vendor (no dev packages)
+        run: |
+          COMPOSER_VENDOR_DIR=public/api/_lib/vendor composer install --no-dev --classmap-authoritative --no-interaction --no-progress
+          rm -f public/api/_lib/vendor/phpmailer/phpmailer/get_oauth_token.php
+      - run: npm run build
+      - run: npm run build:fixture
+
+      # 4. Playwright (both builds) and Lighthouse CI
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run test:e2e
+      - run: npm run lhci
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+
+      # 5. On main: the staging build for deploy.yml (production is built at deploy time, with its site key)
+      - name: Staging build
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: npm run build
+        env:
+          SITE_URL: https://staging.pritamtours.in
+          SITE_ENV: staging
+          PT_OUT_DIR: dist-staging
+          PUBLIC_TURNSTILE_SITEKEY: ${{ vars.TURNSTILE_SITEKEY_STAGING }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: dist-staging
+          path: dist-staging/
+          include-hidden-files: true # the .htaccess files
+          retention-days: 90
+          if-no-files-found: error

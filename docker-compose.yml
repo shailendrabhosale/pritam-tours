@@ -1,0 +1,24 @@
+# Local PHP + MariaDB for Phase 3 (DECISIONS P19). Dev-only credentials; nothing here is a secret.
+#   docker compose up -d db
+#   docker compose run --rm php composer install
+#   docker compose run --rm php vendor/bin/phpunit
+#   docker compose run --rm php vendor/bin/phpstan analyse --memory-limit=1G
+services:
+  db:
+    image: mariadb:11.8
+    environment:
+      MARIADB_ROOT_PASSWORD: devroot
+      MARIADB_DATABASE: pritam_test
+    ports: ["127.0.0.1:3307:3306"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      retries: 30
+  php:
+    build: docker/php
+    volumes: [".:/app"]
+    environment:
+      PT_CONFIG: /app/tests/php/config.test.php
+      PT_AUTOLOAD: /app/vendor/autoload.php
+    depends_on:
+      db: { condition: service_healthy }

@@ -1,0 +1,25 @@
+{
+  "about": "Vehicle \"0\" is not a vehicle id; only an empty vehicle means \"suggest\" (PHP ?: would have swallowed it).",
+  "now": "2026-12-02T06:30:00Z",
+  "clientUuid": "1a2b3c4d-0000-4000-8000-000000000001",
+  "input": {
+    "tripType": "one_way",
+    "pickupLocation": "Pune",
+    "destinationId": "alibaug",
+    "destinationOther": "",
+    "placesToVisit": "",
+    "pickupDate": "2026-12-05",
+    "pickupTime": "09:00",
+    "returnDate": "",
+    "passengers": "2",
+    "vehicle": "0",
+    "packageIds": [],
+    "cta": "hero-form",
+    "customerName": "Test",
+    "mobile": "9876543210",
+    "notes": ""
+  },
+  "errors": [
+    "vehicle"
+  ]
+}
