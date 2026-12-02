@@ -2,7 +2,9 @@
 # the `production` environment (required reviewer, OPEN_QUESTIONS Q18). Rollback: run "production" again with an
 # older ref (or re-run an older staging deploy).
 #
-# Environment secrets (per environment): FTP_HOST, FTP_USER, FTP_PASSWORD, REMOTE_ROOT (the site's public_html).
+# Environment secrets (per environment): FTP_HOST (the server's *.hstgr.io name: the FTPS certificate is
+# *.hstgr.io, so pritamtours.in fails verification), FTP_USER, FTP_PASSWORD. REMOTE_ROOT (the site's
+# public_html as the FTP account sees it) is a variable, not a secret: a secret "/" masks every slash in logs.
 # Environment variables: staging STAGING_HTPASSWD (absolute path of the .htpasswd hPanel created, outside the
 # web root); production TURNSTILE_SITEKEY.
 name: Deploy
@@ -71,7 +73,7 @@ jobs:
           FTP_HOST: ${{ secrets.FTP_HOST }}
           FTP_USER: ${{ secrets.FTP_USER }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-          REMOTE_ROOT: ${{ secrets.REMOTE_ROOT }}
+          REMOTE_ROOT: ${{ vars.REMOTE_ROOT || secrets.REMOTE_ROOT }}
         run: bash scripts/deploy-ftps.sh
       - name: Smoke
         env:
@@ -123,7 +125,7 @@ jobs:
           FTP_HOST: ${{ secrets.FTP_HOST }}
           FTP_USER: ${{ secrets.FTP_USER }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-          REMOTE_ROOT: ${{ secrets.REMOTE_ROOT }}
+          REMOTE_ROOT: ${{ vars.REMOTE_ROOT || secrets.REMOTE_ROOT }}
         run: bash scripts/deploy-ftps.sh
       - name: Smoke
         run: bash scripts/smoke.sh https://pritamtours.in
