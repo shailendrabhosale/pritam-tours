@@ -62,6 +62,9 @@ jobs:
           AuthUserFile "$HTPASSWD"
           Require valid-user
           EOF
+      - name: Staging config pointer (staging lives in public_html/staging, P22)
+        # From public_html/staging/api/_lib, four levels up is the domain folder, outside the web root.
+        run: echo '../../../../pt-private-staging/config.php' > dist/api/_lib/config-path.txt
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
       - name: Upload (FTPS)
         env:

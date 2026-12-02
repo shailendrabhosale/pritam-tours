@@ -15,10 +15,22 @@ final class Config
     {
     }
 
-    /** PT_CONFIG overrides the path for dev and CI; production reads <domain>/pt-private/config.php. */
-    public static function path(): string
+    /**
+     * PT_CONFIG overrides the path for dev and CI; production reads <domain>/pt-private/config.php.
+     * Staging sits in public_html/staging (E35), so deploy.yml writes _lib/config-path.txt holding a
+     * path relative to _lib that leads out of the web root (P22).
+     */
+    public static function path(string $lib = __DIR__): string
     {
-        return getenv('PT_CONFIG') ?: dirname(__DIR__, 3) . '/pt-private/config.php';
+        $env = getenv('PT_CONFIG');
+        if ($env !== false && $env !== '') {
+            return $env;
+        }
+        $pointer = $lib . '/config-path.txt';
+        if (is_file($pointer)) {
+            return $lib . '/' . trim((string) file_get_contents($pointer));
+        }
+        return dirname($lib, 3) . '/pt-private/config.php';
     }
 
     public static function load(string $path): self

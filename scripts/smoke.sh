@@ -65,6 +65,8 @@ expect "GET /api/_lib/bootstrap.php" "403 404" "$BASE/api/_lib/bootstrap.php"
 expect "GET /api/_lib/catalog.json" "403 404" "$BASE/api/_lib/catalog.json"
 expect "GET /api/.htaccess" "403 404" "$BASE/api/.htaccess"
 expect "GET /.htaccess" "403 404" "$BASE/.htaccess"
+expect "GET /api/_lib/config-path.txt" "403 404" "$BASE/api/_lib/config-path.txt"
+expect "GET /public_html/.htpasswd (staging, E35)" "403 404" "$BASE/public_html/.htpasswd"
 expect "GET /api/enquiry.php" 405 "$BASE/api/enquiry.php"
 expect "health" 200 "$BASE/api/health.php"
 expect "bad Origin" 403 -X POST -H 'Origin: https://smoke.invalid' -H 'Content-Type: application/json' \

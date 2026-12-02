@@ -23,6 +23,22 @@ final class ConfigTest extends TestCase
         ];
     }
 
+    public function testPathFollowsTheStagingPointerAndOtherwiseTheDomainFolder(): void
+    {
+        $saved = getenv('PT_CONFIG');
+        putenv('PT_CONFIG');
+        $lib = sys_get_temp_dir() . '/pt-path-' . bin2hex(random_bytes(4)) . '/public_html/api/_lib';
+        mkdir($lib, 0777, true);
+        try {
+            self::assertSame(dirname($lib, 3) . '/pt-private/config.php', Config::path($lib));
+            file_put_contents($lib . '/config-path.txt', "../../../../pt-private-staging/config.php\n");
+            self::assertSame($lib . '/../../../../pt-private-staging/config.php', Config::path($lib));
+        } finally {
+            @unlink($lib . '/config-path.txt');
+            putenv($saved === false ? 'PT_CONFIG' : 'PT_CONFIG=' . $saved);
+        }
+    }
+
     public function testAGoodProdConfigPasses(): void
     {
         self::assertSame([], Config::fromArray(self::prod())->prodProblems());

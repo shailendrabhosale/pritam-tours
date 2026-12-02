@@ -51,7 +51,7 @@ Expected output: `retry-email: sent N, failed N` / `purge: rate_limits N, enquir
 
 **One-time GitHub setup (Shailu):** create environments `staging` and `production` (production with a required reviewer, Q18). Per environment, secrets `FTP_HOST`, `FTP_USER`, `FTP_PASSWORD`, `REMOTE_ROOT` (that site's `public_html`); staging also `STAGING_BASIC_AUTH` (`user:password`, used only by smoke). Variables: staging `STAGING_HTPASSWD` (absolute path of an `.htpasswd` outside the web root, created once in hPanel or with `htpasswd`) and optionally `TURNSTILE_SITEKEY_STAGING`; production `TURNSTILE_SITEKEY` (required: the production build fails without a real key).
 
-**Staging config:** `env => 'staging'`, its own DB, `allowed_origins => ['https://staging.pritamtours.in']`, and either its own Turnstile secret or Cloudflare's always-pass test secret with the matching test site key. Confirm its docroot is `domains/<staging host>/public_html` before the first deploy (Open risk in STATE.md).
+**Staging config:** `env => 'staging'`, its own DB, `allowed_origins => ['https://staging.pritamtours.in']`, and either its own Turnstile secret or Cloudflare's always-pass test secret with the matching test site key. Staging lives in `public_html/staging` (E35), so its config goes in `domains/pritamtours.in/pt-private-staging/config.php`, not `pt-private/`; the staging deploy adds the pointer that finds it (P22).
 
 **Flow:** a push to `main` runs CI; when it passes, `deploy.yml` ships CI's staging artifact (adding noindex and basic auth to `.htaccess`), then runs `smoke.sh`. Production: Actions → Deploy → Run workflow with a ref; the job builds with the production site key, uploads, keeps the build as an artifact, and runs smoke. Rollback: run it again with an older ref.
 
