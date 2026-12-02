@@ -39,13 +39,13 @@ Observed **2026-12-02** from hPanel → Plan details (screenshots) and read-only
 
 | Item | Observed |
 |---|---|
-| Current version | 8.3.37 (**switch to 8.5 in Phase 0**, then pin CI to the same minor) |
+| Current version | **8.5.13** (switched from 8.3.37 on 2026-12-02, re-checked via the API). Pin CI to PHP 8.5. |
 | Offered | 7.3, 7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5 |
-| Required extensions | `intl`, `mbstring`, `nd_pdo_mysql`, `curl` (built in), `openssl` (built in), `json` (built in): all present. `sodium` is **disabled** (not needed: the IP hash uses `hash_hmac`). |
-| Defaults | `display_errors` Off · `log_errors` **Off** (turn On) · `expose_php` **On** (turn Off) · `date.timezone` UTC · `memory_limit` 512M · `max_execution_time` 300 · `allow_url_fopen` On |
+| Required extensions | `intl`, `mbstring`, `nd_pdo_mysql`, `curl` (built in), `openssl` (built in), `json` (built in): all present after the switch to 8.5. `sodium` is **disabled** (not needed: the IP hash uses `hash_hmac`). |
+| Options | `display_errors` Off · `log_errors` **On** (set 2026-12-02) · `expose_php` **Off** (set 2026-12-02) · `date.timezone` UTC · `memory_limit` 512M · `max_execution_time` 300 · `allow_url_fopen` On |
 | Disabled functions | `system, exec, shell_exec, passthru, popen, proc_open, symlink, link, mb_send_mail, …` (PHPMailer over SMTP is unaffected) |
 
-Changing the PHP version resets extensions and options to defaults, so re-read them after switching.
+Changing the PHP version resets extensions and options to defaults, so re-read them after any future switch.
 
 ## Databases and cron
 
@@ -73,10 +73,10 @@ Changing the PHP version resets extensions and options to defaults, so re-read t
 | Item | Observed |
 |---|---|
 | Product | Starter Business Email **free trial** (1 seat); 0 mailboxes created |
-| Expires | **2027-01-01** (owner decision pending: pay, or switch to the Gmail SMTP fallback) |
-| Mailbox limits | 1 GB storage · 100 outbound/day · 300 inbound/day · 100 recipients per message · 35 MB per message |
-| Protocols | IMAP, POP3 enabled; SMTP host and port **UNVERIFIED** (expected `smtp.hostinger.com:465`) |
+| Expires | **2027-01-01**. **Decision (2026-12-02): it will not be paid for.** Don't build on it. |
+| Lead email instead | **Gmail SMTP with an app password** (master prompt §8.5): `smtp.gmail.com`, 465/SSL or 587/STARTTLS. The From address is the sending Gmail account, not `@pritamtours.in`. Whether Hostinger allows outbound connections to `smtp.gmail.com`: **UNVERIFIED** (test from diag). |
+| Domain mail DNS | MX, SPF and DKIM still point at Hostinger mail. Once the trial ends, mail sent to `@pritamtours.in` will bounce. That's harmless while the site publishes no `@pritamtours.in` address. |
 
 ## Still to verify in Phase 0
 
-DB engine/version · FTPS · PHP CLI path for hPanel cron · the client-IP header behind the CDN and whether the CDN caches HTML · SSH (expected: not included) · subdomain limit · LiteSpeed `Server` header.
+DB engine/version · FTPS · PHP CLI path for hPanel cron · outbound SMTP to `smtp.gmail.com` (465/587) · the client-IP header behind the CDN and whether the CDN caches HTML · SSH (expected: not included) · subdomain limit · LiteSpeed `Server` header.
