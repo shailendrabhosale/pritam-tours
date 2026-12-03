@@ -1,0 +1,30 @@
+# Manual: send ONE clearly fake enquiry to STAGING (never production) to prove the DB insert and the Gmail SMTP email.
+# Uses the staging environment's basic-auth secret; nothing secret is printed. Turnstile on staging must be
+# Cloudflare's always-pass test secret (the token below is a placeholder that only that secret accepts).
+name: Staging enquiry
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  enquiry:
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 5
+    steps:
+      - name: Send one test enquiry
+        env:
+          STAGING_AUTH: ${{ secrets.STAGING_BASIC_AUTH }}
+        run: |
+          set -euo pipefail
+          BASE=https://staging.pritamtours.in
+          body=$(printf '{"tripType":"sightseeing","pickupLocation":"TEST pickup","placesToVisit":"TEST automated staging check - ignore","pickupDate":"%s","pickupTime":"10:00","passengers":2,"vehicle":"suggest","packageIds":[],"cta":"hero-form","customerName":"TEST Staging Check","mobile":"9000000000","notes":"Automated staging test, safe to ignore.","clientUuid":"%s","fillMs":9000,"cf-turnstile-response":"XXXX.DUMMY.TOKEN.XXXX"}' \
+            "$(TZ=Asia/Kolkata date -d '+2 days' +%F)" "$(cat /proc/sys/kernel/random/uuid)")
+          out=$(curl -s -w '\n%{http_code}' -u "$STAGING_AUTH" --max-time 30 -X POST \
+            -H "Origin: $BASE" -H 'Content-Type: application/json' --data "$body" "$BASE/api/enquiry.php")
+          code="${out##*$'\n'}"
+          echo "HTTP $code"
+          echo "${out%$'\n'*}"
+          [ "$code" = 201 ]
