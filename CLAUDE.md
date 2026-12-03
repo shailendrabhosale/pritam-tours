@@ -24,7 +24,7 @@ The spec lives in `docs/`. This file only points to it — don't copy spec text 
 9. Before each phase, suggest the model and effort to use (table in STATE.md).
 
 ## Local environment
-Native Windows, not WSL (DECISIONS P1). LF line endings are enforced by `.gitattributes`. Node 26 lives in `C:\Program Files\nodejs`; add it to PATH in a fresh shell.
+Native Windows, not WSL (DECISIONS P1). LF line endings are enforced by `.gitattributes`. Node 24 (`.nvmrc`) lives in `C:\Program Files\nodejs`; add it to PATH in a fresh shell.
 
 - `npm run dev` — Astro dev server (`predev` syncs the catalog copy for PHP)
 - `npm run build` — sync catalog → `astro build` → `scripts/check-dist.mjs` (the build gate)

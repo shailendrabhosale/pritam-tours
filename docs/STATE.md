@@ -55,6 +55,8 @@ Fresh-context reviews before each gate: Opus 5.5 · high.
 
 Suggested: Sonnet 5.5 · high (rest of Phase 5). Read this section, then RUNBOOK §5–§6.
 
+**Update 2026-12-03, first staging deploy (Deploy run 46972198212, commit 982d61e, re-run after the owner fixed the host side):** FTPS upload OK (`srv1117.hstgr.io`, `REMOTE_ROOT` variable `/`). **Smoke passes in full**, including `health.php` 200, `enquiry.php` GET 405, bad Origin 403, 20 KB body 413 and honeypot 204 (so the staging config loads and passes the prod guard). The first attempt returned a bare 503 because the host config was named `staging-config.php`; the owner renamed it to `pt-private-staging/config.php` as the docs say (no repo change). Unauthenticated staging returns 401 with HSTS and `frame-ancestors` headers. Note: re-running an old Deploy run reuses that run's old workflow file; re-run the newest one. Observed on the not-yet-deployed production apex (public requests): a CDN-level 403 is an HTML page with `Server: hcdn`, not JSON, so the client would treat it as a non-`errors.turnstile` 403 (P18c) if one ever hit the API; HTML is served `Content-Encoding: br`; `www.pritamtours.in/x/` returns 404 (no www vhost yet, so the www to apex 301 can't be checked until production is deployed). UNVERIFIED: `REMOTE_ADDR` behind the CDN (needs basic-auth credentials or a diagnostic), compression on staging itself, the www to apex 301.
+
 **Shailu first (GitHub → Settings → Environments → `staging`):**
 1. Secret `FTP_HOST` → `srv1117.hstgr.io` (the certificate's name; `ftp.pritamtours.in` fails verification).
 2. Delete secret `REMOTE_ROOT`; add it as an environment **variable** with the same value `/`.
@@ -71,7 +73,7 @@ Suggested: Sonnet 5.5 · high (rest of Phase 5). Read this section, then RUNBOOK
 
 **Before Phase 6 (production):** `production` environment with a required reviewer, FTP secrets (`FTP_HOST` as in 1), `REMOTE_ROOT` variable, `TURNSTILE_SITEKEY` variable (needs the Cloudflare account, Q17); `pt-private/config.php`; `001_init.sql` on the prod DB; prod cron jobs.
 
-**Open choices:** spec v1.2 says Node 24, the project runs 26 (`.nvmrc`); record 26 in DECISIONS or switch. The public repo shows the hosting username, DB names and DB host in docs (no passwords); redact if preferred.
+**Open choices:** Node switched to 24.x (`.nvmrc`, 2026-12-03; Hostinger supports only up to 24.x). The public repo shows the hosting username, DB names and DB host in docs (no passwords); redact if preferred.
 
 ## Open risk
 
