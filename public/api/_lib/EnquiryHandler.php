@@ -101,7 +101,9 @@ final class EnquiryHandler
         // same key, so a client-chosen key would let one solve replay for 300 s (Phase 4 security review).
         $key = self::uuid4();
         if (!$this->turnstile->verify($token, $r->ip, $key)) {
-            $this->log->event('turnstile_failed', ['status' => 403, 'code' => $token === '' ? 'missing' : 'rejected']);
+            $why = $this->turnstile instanceof CloudflareTurnstile && $this->turnstile->lastReason !== ''
+                ? ':' . $this->turnstile->lastReason : '';
+            $this->log->event('turnstile_failed', ['status' => 403, 'code' => $token === '' ? 'missing' : 'rejected' . $why]);
             return Response::json(403, ['ok' => false, 'errors' => ['turnstile' => 'failed']]);
         }
 

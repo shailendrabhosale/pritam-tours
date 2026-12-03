@@ -52,6 +52,29 @@ final class CloudflareTurnstileTest extends TestCase
         self::assertFalse($this->verifier('<html>')->verify('tok', 'ip', 'k'));
     }
 
+    public function testTheRejectionReasonIsLogSafe(): void
+    {
+        $v = $this->verifier(self::reply(['success' => false, 'error-codes' => ['invalid-input-secret']]));
+        self::assertFalse($v->verify('tok', 'ip', 'k'));
+        self::assertSame('cf:invalid-input-secret', $v->lastReason);
+
+        $v = $this->verifier(self::reply(['hostname' => "evil.example\n<x>"]));
+        self::assertFalse($v->verify('tok', 'ip', 'k'));
+        self::assertSame('host:evil.examplex', $v->lastReason);
+
+        $v = $this->verifier(self::reply(['action' => 'login']));
+        self::assertFalse($v->verify('tok', 'ip', 'k'));
+        self::assertSame('action:login', $v->lastReason);
+
+        $v = $this->verifier(null);
+        self::assertFalse($v->verify('tok', 'ip', 'k'));
+        self::assertSame('no_reply', $v->lastReason);
+
+        $v = $this->verifier(self::reply());
+        self::assertTrue($v->verify('tok', 'ip', 'k'));
+        self::assertSame('', $v->lastReason);
+    }
+
     public function testEmptyOrHugeTokenNeverCallsCloudflare(): void
     {
         self::assertFalse($this->verifier(self::reply())->verify('', 'ip', 'k'));
