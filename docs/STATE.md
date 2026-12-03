@@ -67,7 +67,7 @@ Suggested: Sonnet 5.5 · high (rest of Phase 5). Read this section, then RUNBOOK
 
 **Shailu after the first good deploy:**
 5. hPanel → Cron Jobs, staging: `/usr/bin/php /home/<user>/domains/pritamtours.in/public_html/staging/api/_lib/cron/retry-email.php` every 15 min, and `…/cron/purge.php` at `0 22 * * *`.
-6. One real enquiry on staging (Gmail SMTP from Hostinger, E28) and check that the email arrives.
+6. One real enquiry on staging (Gmail SMTP from Hostinger, E28) and check that the email arrives. **Deprioritised by the owner (2026-12-03):** staging `owner_email` is a temporary test address (the developer's own); the final owner address (Q1) comes much later. First Turnstile blocker: the staging `turnstile.secret` was `invalid-input-secret` (log, 11:18 UTC); the owner is re-copying it from Cloudflare.
 7. Real-device checks (RUNBOOK §8 "Manual" rows): in-app browsers, WhatsApp app/Web, back button, iPhone home indicator, form open > 5 min.
 8. Sign off Phase 2 (after 7) and Phase 4 (after the §6 curls pass).
 
