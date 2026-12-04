@@ -69,7 +69,7 @@ Expected output: `retry-email: sent N, failed N` / `purge: rate_limits N, enquir
 **Flow:** a push to `main` runs CI; when it passes, `deploy.yml` ships CI's staging artifact (adding noindex and basic auth to `.htaccess`), then runs `smoke.sh`. Production: Actions → Deploy → Run workflow with a ref; the job builds with the production site key, uploads, keeps the build as an artifact, and runs smoke. Rollback: run it again with an older ref. To retry a failed staging deploy, re-run the **newest** Deploy run: re-running an older run replays that run's own workflow file. Smoke runs after the upload and nothing rolls back, so a failed smoke leaves the new files on the host.
 
 
-CI builds `dist/` (with `composer install --no-dev --classmap-authoritative` into `public/api/_lib/vendor`) and uploads it by FTPS: assets and PHP first, HTML last (§14). Rollback = re-run the deploy with an earlier artifact. `bootstrap.php` loads our classes from `_lib/` itself, so the vendor folder only has to provide PHPMailer (P19).
+CI builds `dist/` (with `composer install --no-dev --classmap-authoritative` into `public/api/_lib/vendor`) and uploads it by FTPS: assets and PHP first, then HTML, then the asset manifest `.pt-assets` (§14). Rollback rebuilds from a ref (Flow above); the kept `dist-production` artifact is a record of what shipped, not a rollback path. The upload never deletes outside `_astro/`, so a page dropped from the build stays on the host until removed by hand. `bootstrap.php` loads our classes from `_lib/` itself, so the vendor folder only has to provide PHPMailer (P19).
 
 ## 6. Checks after each deploy (verify on staging)
 

@@ -19,12 +19,13 @@ lf() { # lf <commands>: one lftp session; the password goes through the environm
 }
 
 (cd "$DIST" && find _astro -type f | sort) > "$WORK/current"
-cp "$WORK/current" "$DIST/$MANIFEST"
 lf "get -O '$WORK' '$REMOTE_ROOT/$MANIFEST' -o previous" 2>/dev/null || : > "$WORK/previous"
 
-# 1) everything but HTML (new hashed assets, PHP, .htaccess, the manifest), 2) then HTML.
+# 1) everything but HTML (new hashed assets, PHP, .htaccess), 2) then HTML, 3) then the manifest: written
+# only once the HTML is live, so a failed HTML upload never records a release that visitors didn't get.
 lf "mirror -R --parallel=4 --exclude-glob '*.html' '$DIST/' '$REMOTE_ROOT/'"
 lf "mirror -R --parallel=4 --include-glob '*.html' '$DIST/' '$REMOTE_ROOT/'"
+lf "put '$WORK/current' -o '$REMOTE_ROOT/$MANIFEST'"
 
 # 3) stale cleanup inside _astro/ only.
 lf "cd '$REMOTE_ROOT' && find _astro" | grep -v '/$' | sed 's#^\./##' | sort > "$WORK/remote" || : > "$WORK/remote"

@@ -49,6 +49,11 @@ printf '%s' "$headers" | grep -qi '^x-powered-by:' && bad "x-powered-by present"
 if [ "$STAGING" = 1 ]; then
   printf '%s' "$headers" | grep -qi '^x-robots-tag:.*noindex' && ok "staging x-robots-tag noindex" || bad "staging lacks x-robots-tag noindex"
   curl -s "${AUTH[@]}" --max-time 20 "$BASE/robots.txt" | grep -q '^Disallow: /$' && ok "staging robots Disallow: /" || bad "staging robots.txt allows crawling"
+  # Basic auth itself: every other request here sends credentials, so check that pages and the API refuse none.
+  for p in / /api/health.php; do
+    got="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$BASE$p")"
+    [ "$got" = 401 ] && ok "no auth $p → 401" || bad "no auth $p → $got (want 401)"
+  done
 fi
 
 # 4. Hashed assets are cached for a year.
@@ -87,8 +92,11 @@ expect "GET /api/_lib/cron/config-check.php" "403 404" "$BASE/api/_lib/cron/conf
 expect "GET /public_html/.htpasswd (staging, E36)" "403 404" "$BASE/public_html/.htpasswd"
 expect "GET /api/enquiry.php" 405 "$BASE/api/enquiry.php"
 expect "health" 200 "$BASE/api/health.php"
-expect "bad Origin" 403 -X POST -H 'Origin: https://smoke.invalid' -H 'Content-Type: application/json' \
-  --data '{}' "$BASE/api/enquiry.php"
+# The 403 must be PHP's own JSON, not a CDN or WAF page (Open risk 2).
+bo="$(curl -s "${AUTH[@]}" --max-time 20 -w '\n%{http_code}' -X POST -H 'Origin: https://smoke.invalid' \
+  -H 'Content-Type: application/json' --data '{}' "$BASE/api/enquiry.php")"
+[ "${bo##*$'\n'}" = 403 ] && printf '%s' "$bo" | grep -qF '"origin":"forbidden"' \
+  && ok "bad Origin → 403 JSON" || bad "bad Origin → ${bo##*$'\n'} (want 403 with errors.origin)"
 head -c 20480 /dev/zero | tr '\0' x > "${TMPDIR:-/tmp}/pt-smoke-20k"
 expect "20 KB body" 413 -X POST -H "Origin: $ORIGIN" -H 'Content-Type: application/json' \
   --data-binary "@${TMPDIR:-/tmp}/pt-smoke-20k" "$BASE/api/enquiry.php"

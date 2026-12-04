@@ -22,7 +22,7 @@ Status key: `open` · `answered` · `n/a`
 | Q14 | GBP URL, Maps directions link, social accounts, public email address | GBP block, social icons and email hidden | — | open |
 | Q15 | Pickup cities and popular routes, with approximate distances/drive times to publish (or a source to cite) — unlocks D12 | No route chips, no route pages | — | open |
 | Q16 | Approve `/privacy/`, `/terms/` (D14) and each FAQ answer (D7) | Privacy and Terms ship as drafts on staging; FAQ items render only once approved | **Phase 6 gate** | open |
-| Q17 | Cloudflare account for Turnstile (widget hostnames: `pritamtours.in`, `staging.pritamtours.in`) | Dummy test keys in dev/CI | Phase 5 | open — no account yet (2026-12-01) |
+| Q17 | Cloudflare account for Turnstile (widget hostnames: `pritamtours.in`, `staging.pritamtours.in`) | Dummy test keys in dev/CI | Phase 5 | partly answered: the account exists and the staging widget (`staging.pritamtours.in`) works end to end (2026-12-04); the `pritamtours.in` hostname (on that widget or a new one) and its site key are still needed before Phase 6 |
 | Q18 | Who approves production deploys (GitHub Environment `production` required reviewer)? | Shailu | Phase 5 | open |
 | Q19 | Who does the real-device checks (Android Chrome, iPhone Safari, Instagram/Facebook/Gmail in-app browsers) and the owner's real test enquiry? | Shailu + owner | Phase 5–6 | open |
 
