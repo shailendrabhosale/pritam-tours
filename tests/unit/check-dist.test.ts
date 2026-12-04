@@ -102,12 +102,16 @@ Header set Cross-Origin-Opener-Policy "same-origin"
     expect(run({ ...good, ...api, 'api/x.json': '{"u":"https://github.com/x"}' }).out).toContain('external host "github.com"');
   });
 
-  it('fails a production build that ships the Turnstile test site key, and only that one', () => {
-    const withKey = { ...good, 'index.html': page('/', '<main id="top"><form data-sitekey="1x00000000000000000000AA"></form></main>') };
-    const prod = run(withKey, { SITE_ENV: 'production' });
+  it('fails a staging or production build that ships any Turnstile test site key, and only those builds', () => {
+    const withKey = (key: string) => ({ ...good, 'index.html': page('/', `<main id="top"><form data-sitekey="${key}"></form></main>`) });
+    const prod = run(withKey('1x00000000000000000000AA'), { SITE_ENV: 'production' });
     expect(prod.ok).toBe(false);
     expect(prod.out).toContain('Turnstile test site key in a production build');
-    expect(run(withKey, { SITE_ENV: 'staging' }).ok).toBe(true);
+    for (const key of ['2x00000000000000000000AB', '1x00000000000000000000BB', '3x00000000000000000000FF']) {
+      expect(run(withKey(key), { SITE_ENV: 'staging' }).out).toContain('Turnstile test site key in a staging build');
+    }
+    expect(run(withKey('1x00000000000000000000AA')).ok).toBe(true); // dev and fixture builds keep the test key
+    expect(run(withKey('0x4AAAAAAAAAAAAAAAAAAAAA'), { SITE_ENV: 'staging' }).ok).toBe(true);
   });
 
   it('allows SVG namespaces and the Turnstile host', () => {

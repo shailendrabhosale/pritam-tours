@@ -10,6 +10,11 @@ defined('PT_APP') or exit;
  */
 final class Config
 {
+    /** Cloudflare's published test secrets (always pass, always fail, already spent): never right on a host. */
+    public const TEST_SECRET = '/^[123]x0{28,}[A-Za-z]{2}$/';
+    /** config.example.php's placeholder: non-empty, so only an exact match catches it; Cloudflare rejects it. */
+    public const PLACEHOLDER_SECRET = 'TURNSTILE_SECRET';
+
     /** @param array<string, mixed> $c */
     private function __construct(private readonly array $c, public readonly string $dir)
     {
@@ -182,8 +187,13 @@ final class Config
         }
         // Any other value (a typo such as "production") is refused, and staging is guarded like prod.
         $p = in_array($env, ['prod', 'staging'], true) ? [] : ['env'];
-        if ($this->turnstileVerifier() !== 'cloudflare' || $this->turnstileSecret() === '') {
+        $secret = $this->turnstileSecret();
+        if ($this->turnstileVerifier() !== 'cloudflare' || $secret === '') {
             $p[] = 'turnstile';
+        } elseif (preg_match(self::TEST_SECRET, $secret) === 1) {
+            $p[] = 'turnstile_test_secret';
+        } elseif ($secret === self::PLACEHOLDER_SECRET) {
+            $p[] = 'turnstile_placeholder';
         }
         $origins = $this->allowedOrigins();
         if ($origins === [] || array_filter($origins, static fn (string $o): bool => !str_starts_with($o, 'https://')) !== []) {

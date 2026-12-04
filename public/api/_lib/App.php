@@ -14,9 +14,20 @@ final class App
         try {
             $config = Config::load(Config::path());
         } catch (\Throwable $e) {
-            error_log('pt: ' . $e->getMessage());
+            self::logConfigError($e);
             return null;
         }
+        $problems = self::problems($config);
+        if ($problems !== []) {
+            (new Log($config->logPath()))->event('prod_guard', ['code' => implode(',', $problems)]);
+            return null;
+        }
+        return $config;
+    }
+
+    /** @return list<string> the prod guard's problems plus the two that depend on where we run */
+    private static function problems(Config $config): array
+    {
         $problems = $config->prodProblems();
         // A test config is accepted only where a path was set on purpose (Docker, CI, php -S); hosting never
         // sets PT_CONFIG, so a test config copied to the server is refused.
@@ -24,16 +35,41 @@ final class App
             $problems[] = 'test_env';
         }
         // The secrets file must sit outside the web root (§8.1), e.g. if staging turns out nested in public_html.
-        $docRoot = is_string($_SERVER['DOCUMENT_ROOT'] ?? null) ? realpath($_SERVER['DOCUMENT_ROOT']) : false;
-        $file = realpath(Config::path());
-        if ($docRoot !== false && $file !== false && str_starts_with($file, $docRoot . DIRECTORY_SEPARATOR)) {
+        if (self::inDocRoot(Config::path())) {
             $problems[] = 'config_in_webroot';
         }
-        if ($problems !== []) {
-            (new Log($config->logPath()))->event('prod_guard', ['code' => implode(',', $problems)]);
-            return null;
+        return $problems;
+    }
+
+    /**
+     * A config that can't load gives no log_path, so this writes to the default <config dir>/logs/api.log,
+     * and only if that folder already exists outside the web root: a wrong path must not create folders.
+     * The code is our own config_* code or the exception class, never the message (a ParseError quotes the file).
+     */
+    private static function logConfigError(\Throwable $e): void
+    {
+        $code = self::errorCode($e);
+        error_log('pt: config_error ' . $code);
+        $dir = dirname(Config::path()) . '/logs';
+        if (is_dir($dir) && !self::inDocRoot($dir)) {
+            (new Log($dir . '/api.log'))->event('config_error', ['code' => $code]);
         }
-        return $config;
+    }
+
+    private static function errorCode(\Throwable $e): string
+    {
+        return $e instanceof \RuntimeException && preg_match('/^config_[a-z]+$/', $e->getMessage()) === 1
+            ? $e->getMessage()
+            : $e::class;
+    }
+
+    private static function inDocRoot(string $path): bool
+    {
+        // CLI (cron) sets DOCUMENT_ROOT to "", and realpath("") is the working directory: no web root there.
+        $root = $_SERVER['DOCUMENT_ROOT'] ?? '';
+        $docRoot = is_string($root) && $root !== '' ? realpath($root) : false;
+        $real = realpath($path);
+        return $docRoot !== false && $real !== false && str_starts_with($real, $docRoot . DIRECTORY_SEPARATOR);
     }
 
     public static function catalog(): Catalog
@@ -119,6 +155,63 @@ final class App
             $log->event($ok ? 'email_sent' : 'email_failed', ['ref' => $row['ref'], 'attempts' => (int) $row['email_attempts'] + 1]);
         }
         echo "retry-email: sent $sent, failed $failed\n";
+        return 0;
+    }
+
+    /**
+     * cron/config-check.php, run on demand from a temporary cron job: one line of codes about the config,
+     * Cloudflare's verdict on its secret (sent with a junk token), the lead count and the last log event,
+     * so a config fault can be read through the hosting API. It never prints a value.
+     *
+     * @param (\Closure(string, array<string, string>, int): ?string)|null $post injectable for tests
+     */
+    public static function configCheck(?\Closure $post = null): int
+    {
+        $path = Config::path();
+        try {
+            $config = Config::load($path);
+        } catch (\Throwable $e) {
+            echo 'config-check: config=' . self::errorCode($e) . "\n";
+            return 1;
+        }
+        $secret = $config->turnstileSecret();
+        $class = match (true) {
+            $secret === '' => 'empty',
+            preg_match(Config::TEST_SECRET, $secret) === 1 => 'test',
+            $secret === Config::PLACEHOLDER_SECRET => 'placeholder',
+            str_starts_with($secret, '0x') => 'real',
+            default => 'other',
+        };
+        $keys = preg_match_all('/[\'"]secret[\'"]\s*=>/', (string) file_get_contents($path));
+        $cf = 'skipped';
+        if ($secret !== '') {
+            $t = new CloudflareTurnstile($secret, [], $post);
+            $t->verify('config-check', '', EnquiryHandler::uuid4());
+            // A valid secret makes Cloudflare reject only the junk token. The always-fail test secret may answer
+            // the same, so only a real-looking secret counts as ok.
+            $cf = $class === 'real' && $t->lastReason === 'cf:invalid-input-response' ? 'secret_ok' : $t->lastReason;
+        }
+        try {
+            $leads = (string) (new LeadRepository(LeadRepository::connect($config->db())))->count();
+        } catch (\PDOException) {
+            $leads = 'db_fail';
+        }
+        // The log holds whitelisted keys only (Log::KEYS), so its last event is safe to print.
+        $last = 'none';
+        $lines = is_file($config->logPath()) ? file($config->logPath(), FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) : false;
+        $ev = $lines !== false && $lines !== [] ? json_decode((string) end($lines), true) : null;
+        if (is_array($ev)) {
+            $parts = array_map(
+                static fn (mixed $v): string => is_scalar($v) ? (string) $v : '',
+                [$ev['ts'] ?? '', $ev['event'] ?? '', $ev['code'] ?? $ev['status'] ?? ''],
+            );
+            $last = (string) preg_replace('/[^A-Za-z0-9.,:_-]/', '', implode(',', $parts));
+        }
+        $guard = self::problems($config);
+        // stray=1: a byte outside printable ASCII (space, newline, NBSP, zero-width, smart quote), typical of a paste.
+        $stray = preg_match('/[^\x21-\x7E]/', $secret);
+        echo 'config-check: env=' . preg_replace('/[^a-z]/', '', $config->env()) . ' guard=' . ($guard === [] ? 'ok' : implode(',', $guard))
+            . " secret=$class len=" . strlen($secret) . " stray=$stray keys=$keys cf=$cf leads=$leads last=$last\n";
         return 0;
     }
 

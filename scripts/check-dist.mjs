@@ -97,10 +97,13 @@ if (existsSync(join(DIST, '.htaccess')) && /Cross-Origin-Opener-Policy "same-ori
   fail('.htaccess sets COOP same-origin, which breaks the wa.me popup (§9.3)');
 }
 
-// A production build must carry a real Turnstile site key, never Cloudflare's always-pass test key (P18d).
-if (process.env.SITE_ENV === 'production') {
+// A staging or production build must carry a real Turnstile site key, never one of Cloudflare's test keys
+// (P18d): they can't pass our verifier. EnquiryForm falls back to the test key when PUBLIC_TURNSTILE_SITEKEY
+// is empty, so this also catches a missing variable (e.g. one set in the wrong scope).
+const TEST_SITEKEY = /\b[123]x0{20}[A-Z]{2}\b/;
+if (process.env.SITE_ENV === 'production' || process.env.SITE_ENV === 'staging') {
   for (const f of files.filter((f) => f.endsWith('.html'))) {
-    if (readFileSync(f, 'utf8').includes('1x00000000000000000000AA')) fail(`Turnstile test site key in a production build: ${rel(f)}`);
+    if (TEST_SITEKEY.test(readFileSync(f, 'utf8'))) fail(`Turnstile test site key in a ${process.env.SITE_ENV} build: ${rel(f)}`);
   }
 }
 

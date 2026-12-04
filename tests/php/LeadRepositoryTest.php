@@ -30,6 +30,7 @@ final class LeadRepositoryTest extends DbTestCase
         self::assertTrue($repo->insert(self::row('aaaaaaaa-0000-4000-8000-000000000001')));
         self::assertFalse($repo->insert(self::row('aaaaaaaa-0000-4000-8000-000000000001')));
         self::assertSame(1, $repo->countRecentByMobile('9876543210'));
+        self::assertSame(1, $repo->count());
     }
 
     public function testCountRecentByMobileIgnoresOldRows(): void

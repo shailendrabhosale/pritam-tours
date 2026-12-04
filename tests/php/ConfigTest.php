@@ -57,6 +57,23 @@ final class ConfigTest extends TestCase
         self::assertSame(['turnstile'], Config::fromArray(self::prod(['turnstile' => ['verifier' => 'cloudflare', 'secret' => '']]))->prodProblems());
     }
 
+    public function testCloudflareTestSecretsAndTheTemplatePlaceholderAreRefused(): void
+    {
+        $with = static fn (string $secret, string $env = 'prod'): array => Config::fromArray(self::prod([
+            'env' => $env,
+            'turnstile' => ['verifier' => 'cloudflare', 'secret' => $secret],
+        ]))->prodProblems();
+        foreach (['1x', '2x', '3x'] as $prefix) {
+            self::assertSame(['turnstile_test_secret'], $with($prefix . str_repeat('0', 31) . 'AA'));
+        }
+        self::assertSame(['turnstile_test_secret'], $with('1x' . str_repeat('0', 31) . 'AA', 'staging'));
+        self::assertSame(['turnstile_placeholder'], $with('TURNSTILE_SECRET', 'staging'));
+        // A real-looking secret passes (shape only; Cloudflare decides if it's valid).
+        self::assertSame([], $with('0x4' . str_repeat('A', 32)));
+        // The template itself is refused, so a copy that keeps the placeholder can't go live.
+        self::assertContains('turnstile_placeholder', Config::load(dirname(__DIR__, 2) . '/config.example.php')->prodProblems());
+    }
+
     public function testHttpOriginIsRefused(): void
     {
         $c = Config::fromArray(self::prod(['allowed_origins' => ['https://pritamtours.in', 'http://pritamtours.in']]));

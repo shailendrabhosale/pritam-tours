@@ -7,7 +7,8 @@ For Shailu (developer) running pritamtours.in on Hostinger Single. Facts about t
 - Path: `<domain folder>/pt-private/config.php`, the folder **next to** `public_html` (§8.1). Create it in hPanel → File Manager; CI never uploads it. Staging has its own copy.
 - Start from [config.example.php](../config.example.php). Keys: `env` (`prod` or `staging`; anything else is refused), `db` (DSN, user, password from hPanel → Databases), `turnstile` (`verifier: cloudflare` and the secret), `allowed_origins` (https only), `smtp` (Gmail SMTP with an app password, P10), `owner_email`, `ip_pepper`, `retention_days`, optional `rate_limits` and `log_path`.
 - Pepper: 32 random bytes, base64. Generate it on your own machine: `php -r "echo base64_encode(random_bytes(32)), PHP_EOL;"`. Changing it later only resets rate-limit buckets and makes old `ip_hash` values unmatchable.
-- The prod guard refuses to serve (bare 503, `prod_guard` in the log) when `env` is unknown, Turnstile is fake or has no secret, any origin isn't https, or the pepper is missing or short.
+- The prod guard refuses to serve (bare 503, `prod_guard` in the log) when `env` is unknown, Turnstile is fake or has no secret, the secret is one of Cloudflare's test secrets (`turnstile_test_secret`) or still the template's `TURNSTILE_SECRET` (`turnstile_placeholder`), any origin isn't https, or the pepper is missing or short.
+- A `config.php` that can't load (missing, a syntax error, not returning an array) is also a bare 503; it logs `config_error` to `<config folder>/logs/api.log` if that `logs` folder already exists.
 - Leaving `owner_email` empty (OPEN_QUESTIONS Q1) is allowed: leads are stored with `email_status = skipped`.
 
 ## 2. Database
@@ -25,19 +26,30 @@ The `php` binary follows the website's PHP version (E24). Commands are capped at
 | Owner-email retry | every 15 min (`*/15 * * * *`) | `php /home/<user>/domains/pritamtours.in/public_html/api/_lib/cron/retry-email.php` |
 | Purge + log rotation | daily 03:30 IST = 22:00 UTC (`0 22 * * *`) **(verify the cron timezone)** | `php /home/<user>/domains/pritamtours.in/public_html/api/_lib/cron/purge.php` |
 
-Expected output: `retry-email: sent N, failed N` / `purge: rate_limits N, enquiries N, log kept|rotated`. `… config refused` means the prod guard tripped; `… db unavailable` means the DB connect failed.
+Expected output: `retry-email: sent N, failed N` / `purge: rate_limits N, enquiries N, log kept|rotated`. `… config refused` means the prod guard tripped (the config check below says why); `… db unavailable` means the DB connect failed.
+
+**hPanel's form appears to add `/usr/bin/php /home/<user>/` in front of what you type** (inferred from the job list and output, not seen in the form), so enter only the part after `/home/<user>/` (e.g. `domains/pritamtours.in/public_html/api/_lib/cron/retry-email.php`). Pasting the full command doubled the prefix on staging (observed 2026-12-03 through the API: the job's output was `Could not open input file: /home/<user>//usr/bin/php`). A job created through the Hostinger API runs its command as given. Staging scripts live under `public_html/staging/api/_lib/cron/`.
+
+**Config check (on demand, not scheduled):** a temporary every-minute job; read its output, then delete the job. Through the API the command is `/usr/bin/php /home/<user>/domains/pritamtours.in/public_html/staging/api/_lib/cron/config-check.php`; in hPanel enter only `domains/pritamtours.in/public_html/staging/api/_lib/cron/config-check.php` (production: without `staging/`). It prints one line of codes, never a value:
+
+`config-check: env=staging guard=ok secret=real len=35 stray=0 keys=1 cf=secret_ok leads=3 last=<ts>,stored,skipped`
+
+- `guard`: the same problem list as the endpoints (`ok` = none). `secret`: `real` (starts `0x`), `test`, `placeholder`, `empty` or `other`. `len`: its length. `stray=1`: a character outside printable ASCII (space, newline, non-breaking or zero-width space, smart quote). `keys`: how many `'secret' =>` lines the file has (2+ means the last one wins).
+- `cf`: Cloudflare's answer to the secret with a junk token. `secret_ok` (only for a `real` secret) means Cloudflare knows the secret; `cf:invalid-input-secret` means it doesn't.
+- `leads`: rows in `enquiries` (`db_fail` = no connection). `last`: the log's last event (time, event, code).
+- `config=<code>` alone means the file didn't load (`config_missing`, `config_invalid` or an exception class).
 
 ## 4. Health and logs
 
 - `GET /api/health.php` → `200 {"ok":true}` when the config loads and the DB answers, else `503 {"ok":false}`. No details either way.
-- Log: `pt-private/logs/api.log` (JSON lines, rotated to `api.log.1` over 5 MB). It holds only event names, refs, status codes and counts, never a name, mobile or IP.
+- Log: `pt-private/logs/api.log`, staging `pt-private-staging/logs/api.log` (JSON lines, rotated to `api.log.1` over 5 MB). It holds only event names, refs, status codes and counts, never a name, mobile or IP.
 
 | Event | Meaning | Action |
 |---|---|---|
 | `stored` (`code` = email status) | Lead saved | — |
 | `duplicate` | Outbox resend of a saved lead | — |
 | `invalid` (`code` = field names) | 422. Many `pickupDate`/`pickupTime` ones point at visitors with wrong device clocks (§9.5) | Look for patterns |
-| `turnstile_failed` (`missing`/`rejected`) | 403; the client outbox keeps the lead | A spike: check the widget and secret |
+| `turnstile_failed` (`missing`, or `rejected:` + why: `cf:<Cloudflare error code>`, `host:<hostname>`, `action:<action>`) | 403; the client outbox keeps the lead | `cf:invalid-input-secret` on every submit: the secret in `config.php` is wrong (run the config check, §3). A spike of others: check the widget |
 | `rate_limited` | 429 | A spike from everyone at once: see §6 (CDN address) |
 | `honeypot`, `fast_fill`, `origin_rejected` | Bots | — |
 | `db_fail`, `ratelimit_db_fail` | DB down or out of connections | Check hPanel; leads go by email (202) |
@@ -46,14 +58,15 @@ Expected output: `retry-email: sent N, failed N` / `purge: rate_limits N, enquir
 | `email_failed` / `email_sent` | Owner email result; cron retries failures 3 times within 48 h | Check SMTP if failures repeat |
 | `email_status_fail` | Email went out but the row couldn't be updated; the cron may send it again | — |
 | `prod_guard` (`code` = problems) | Config refused | Fix `config.php` |
+| `config_error` (`code` = `config_missing`, `config_invalid` or an exception class such as `ParseError`) | `config.php` didn't load | Fix the file or its path; the config check (§3) shows the same code |
 
 ## 5. Deploy and rollback
 
-**One-time GitHub setup (Shailu):** create environments `staging` and `production` (production with a required reviewer, Q18). Per environment, secrets `FTP_HOST` (the server's `srvNNNN.hstgr.io` name, not `pritamtours.in`: the FTPS certificate is `*.hstgr.io`), `FTP_USER`, `FTP_PASSWORD`, and the variable `REMOTE_ROOT` (that site's `public_html` as the FTP account sees it; a secret `/` would mask every slash in the logs); staging also `STAGING_BASIC_AUTH` (`user:password`, used only by smoke). Variables: staging `STAGING_HTPASSWD` (absolute path of an `.htpasswd` outside the web root, created once in hPanel or with `htpasswd`) and optionally `TURNSTILE_SITEKEY_STAGING`; production `TURNSTILE_SITEKEY` (required: the production build fails without a real key).
+**One-time GitHub setup (Shailu):** create environments `staging` and `production` (production with a required reviewer, Q18). Per environment, secrets `FTP_HOST` (the server's `srvNNNN.hstgr.io` name, not `pritamtours.in`: the FTPS certificate is `*.hstgr.io`), `FTP_USER`, `FTP_PASSWORD`, and the variable `REMOTE_ROOT` (that site's `public_html` as the FTP account sees it; a secret `/` would mask every slash in the logs); staging also `STAGING_BASIC_AUTH` (`user:password`, used only by smoke). Variables: staging `STAGING_HTPASSWD` (absolute path of an `.htpasswd` outside the web root, created once in hPanel or with `htpasswd`); production `TURNSTILE_SITEKEY` (required: the production build fails without a real key). `TURNSTILE_SITEKEY_STAGING` is a **repository** variable, not an environment one: CI builds staging in a job with no `environment:`, so an environment-scoped value is invisible there. It is required: check-dist fails a staging build that carries a Cloudflare test site key, which is what an empty value produces.
 
-**Staging config:** `env => 'staging'`, its own DB, `allowed_origins => ['https://staging.pritamtours.in']`, and its own real Turnstile widget (hostname `staging.pritamtours.in`; site key in the repo variable `TURNSTILE_SITEKEY_STAGING`, secret in `config.php`). Cloudflare's test keys do not work end to end: its siteverify answers hostname `example.com` with no action, and the verifier requires an allowed hostname and action `enquiry` (observed 2026-12-03: every staging submit was a 403 `errors.turnstile`). Staging lives in `public_html/staging` (E36), so its config goes in `domains/pritamtours.in/pt-private-staging/config.php`, not `pt-private/`; the staging deploy adds the pointer that finds it (P22).
+**Staging config:** `env => 'staging'`, its own DB, `allowed_origins => ['https://staging.pritamtours.in']`, and its own real Turnstile widget (hostname `staging.pritamtours.in`; site key in the repo variable `TURNSTILE_SITEKEY_STAGING`, secret in `config.php`). Cloudflare's test keys do not work end to end: the verifier requires an allowed hostname and action `enquiry`, and a test-key answer is believed to carry hostname `example.com` and no action (from Cloudflare's docs, not seen in our log). Observed 2026-12-03: every staging submit with the test key was a 403 `errors.turnstile`. The prod guard now refuses the test secrets. Staging lives in `public_html/staging` (E36), so its config goes in `domains/pritamtours.in/pt-private-staging/config.php`, not `pt-private/`; the staging deploy adds the pointer that finds it (P22).
 
-**Flow:** a push to `main` runs CI; when it passes, `deploy.yml` ships CI's staging artifact (adding noindex and basic auth to `.htaccess`), then runs `smoke.sh`. Production: Actions → Deploy → Run workflow with a ref; the job builds with the production site key, uploads, keeps the build as an artifact, and runs smoke. Rollback: run it again with an older ref.
+**Flow:** a push to `main` runs CI; when it passes, `deploy.yml` ships CI's staging artifact (adding noindex and basic auth to `.htaccess`), then runs `smoke.sh`. Production: Actions → Deploy → Run workflow with a ref; the job builds with the production site key, uploads, keeps the build as an artifact, and runs smoke. Rollback: run it again with an older ref. To retry a failed staging deploy, re-run the **newest** Deploy run: re-running an older run replays that run's own workflow file. Smoke runs after the upload and nothing rolls back, so a failed smoke leaves the new files on the host.
 
 
 CI builds `dist/` (with `composer install --no-dev --classmap-authoritative` into `public/api/_lib/vendor`) and uploads it by FTPS: assets and PHP first, HTML last (§14). Rollback = re-run the deploy with an earlier artifact. `bootstrap.php` loads our classes from `_lib/` itself, so the vendor folder only has to provide PHPMailer (P19).

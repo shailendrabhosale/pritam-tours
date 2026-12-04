@@ -108,4 +108,11 @@ class LeadRepository
     {
         $this->pdo->query('SELECT 1');
     }
+
+    /** All stored leads, for cron/config-check.php. */
+    public function count(): int
+    {
+        $st = $this->pdo->query('SELECT COUNT(*) FROM enquiries');
+        return $st === false ? 0 : (int) $st->fetchColumn();
+    }
 }
