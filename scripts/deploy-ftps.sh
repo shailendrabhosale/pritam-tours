@@ -19,7 +19,11 @@ lf() { # lf <commands>: one lftp session; the password goes through the environm
 }
 
 (cd "$DIST" && find _astro -type f | sort) > "$WORK/current"
-lf "get -O '$WORK' '$REMOTE_ROOT/$MANIFEST' -o previous" 2>/dev/null || : > "$WORK/previous"
+# The previous release's manifest must be there. If it isn't, the host, the FTP account's root or REMOTE_ROOT is
+# wrong, and uploading would scatter the site where it isn't served. A brand-new root needs an empty .pt-assets
+# created there first (hPanel File Manager).
+lf "get -O '$WORK' '$REMOTE_ROOT/$MANIFEST' -o previous" \
+  || { echo "deploy: can't read $REMOTE_ROOT/$MANIFEST; check FTP_HOST, the account's root and REMOTE_ROOT"; exit 1; }
 
 # 1) everything but HTML (new hashed assets, PHP, .htaccess), 2) then HTML, 3) then the manifest: written
 # only once the HTML is live, so a failed HTML upload never records a release that visitors didn't get.
