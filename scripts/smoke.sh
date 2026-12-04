@@ -60,6 +60,23 @@ else
   bad "no /_astro/ asset found on /"
 fi
 
+# 4b. Compression (RUNBOOK §6): HTML, CSS and JS come back br or gzip.
+css="$(printf '%s' "$home" | grep -oE '/_astro/[^"]+\.css' | head -1)"
+js="$(printf '%s' "$home" | grep -oE '/_astro/[^"]+\.js' | head -1)"
+for p in / "$css" "$js"; do
+  [ -n "$p" ] || { bad "no CSS or JS asset found on / for the compression check"; continue; }
+  enc="$(curl -s -o /dev/null -D - "${AUTH[@]}" --max-time 20 -H 'Accept-Encoding: br, gzip' "$BASE$p" \
+    | tr -d '\r' | grep -i '^content-encoding:' | head -1 | cut -d' ' -f2)"
+  case "$enc" in br|gzip) ok "compressed $p ($enc)" ;; *) bad "$p not compressed (content-encoding: ${enc:-none})" ;; esac
+done
+
+# 4c. www → apex keeps path and query (RUNBOOK §6; production only, staging has no www).
+if [ "$STAGING" = 0 ]; then
+  WWW="${ORIGIN/:\/\//://www.}"
+  got="$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 "$WWW/pt-smoke/?a=1")"
+  [ "$got" = "301 $ORIGIN/pt-smoke/?a=1" ] && ok "www → apex 301" || bad "www → apex: $got (want 301 $ORIGIN/pt-smoke/?a=1)"
+fi
+
 # 5. API surface. Library files and dotfiles are never served.
 expect "GET /api/_lib/bootstrap.php" "403 404" "$BASE/api/_lib/bootstrap.php"
 expect "GET /api/_lib/catalog.json" "403 404" "$BASE/api/_lib/catalog.json"

@@ -81,12 +81,12 @@ curl -s -o /dev/null -w '%{http_code}' https://pritamtours.in/api/_lib/bootstrap
 curl -s -o /dev/null -w '%{http_code}' https://pritamtours.in/api/enquiry.php          # 405
 curl -s https://pritamtours.in/api/health.php                                          # {"ok":true}
 ```
-Never POST a valid enquiry to production (§0 rule 4); `scripts/smoke.sh` (Phase 5) sends only invalid ones.
+Never POST a valid enquiry to production (§0 rule 4); `scripts/smoke.sh` (Phase 5) sends only invalid ones. It runs all of the above after every deploy, plus compression; the www line only for production.
 
 - **HTTPS:** hPanel's "Force HTTPS" toggle, not `.htaccess` (a redirect behind the CDN can loop).
 - **HSTS ramp:** `max-age=300` at launch → `86400` after a week → `31536000` after a month (edit `public/.htaccess`, redeploy). No `includeSubDomains` or preload yet.
-- **CDN and `REMOTE_ADDR`:** if `REMOTE_ADDR` turns out to be the CDN's address (E31), all visitors share one rate-limit bucket. Raise `rate_limits` in `config.php` as a stopgap and trust a forwarded header only from the CDN's published ranges (§8.3).
-- **Compression:** check `content-encoding` (gzip/br) on HTML, CSS and JS.
+- **CDN and `REMOTE_ADDR`:** observed 2026-12-04 (E31): behind the CDN, PHP gets the visitor's own address, and a forged `X-Forwarded-For` or `X-Real-IP` doesn't change it, so the code reads `REMOTE_ADDR` only. If `rate_limited` ever spikes for everyone at once, check this again first; if `REMOTE_ADDR` has become the CDN's address, raise `rate_limits` in `config.php` as a stopgap and trust a forwarded header only from the CDN's published ranges (§8.3).
+- **Compression:** `content-encoding` br or gzip on HTML, CSS and JS (`smoke.sh` checks it).
 
 ## 7. Local
 
