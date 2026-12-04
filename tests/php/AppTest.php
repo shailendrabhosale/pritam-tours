@@ -168,7 +168,7 @@ final class AppTest extends TestCase
         });
         self::assertSame(0, $code);
         self::assertMatchesRegularExpression(
-            '/^config-check: env=staging guard=turnstile_placeholder secret=placeholder len=16 stray=0 keys=1 cf=cf:invalid-input-secret leads=db_fail '
+            '/^config-check: env=staging guard=turnstile_placeholder secret=placeholder len=16 stray=0 keys=1 cf=cf:invalid-input-secret leads=db_fail:2002 '
             . 'last=\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ,turnstile_failed,rejected:cf:invalid-input-secret\n$/',
             $out,
         );

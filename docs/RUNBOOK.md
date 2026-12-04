@@ -6,7 +6,7 @@ For Shailu (developer) running pritamtours.in on Hostinger Single. Facts about t
 
 - Path: `<domain folder>/pt-private/config.php`, the folder **next to** `public_html` (§8.1). Create it in hPanel → File Manager; CI never uploads it. Staging has its own copy.
 - Start from [config.example.php](../config.example.php). Keys: `env` (`prod` or `staging`; anything else is refused), `db` (DSN, user, password from hPanel → Databases), `turnstile` (`verifier: cloudflare` and the secret), `allowed_origins` (https only), `smtp` (Gmail SMTP with an app password, P10), `owner_email`, `ip_pepper`, `retention_days`, optional `rate_limits` and `log_path`.
-- Pepper: 32 random bytes, base64. Generate it on your own machine: `php -r "echo base64_encode(random_bytes(32)), PHP_EOL;"`. Changing it later only resets rate-limit buckets and makes old `ip_hash` values unmatchable.
+- Pepper: 32 random bytes, base64. Generate it on your own machine: `php -r "echo base64_encode(random_bytes(32)), PHP_EOL;"`, or without PHP in any desktop browser's console (F12): `btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))))`. Paste it straight into `config.php` and nowhere else. Changing it later only resets rate-limit buckets and makes old `ip_hash` values unmatchable.
 - The prod guard refuses to serve (bare 503, `prod_guard` in the log) when `env` is unknown, Turnstile is fake or has no secret, the secret is one of Cloudflare's test secrets (`turnstile_test_secret`) or still the template's `TURNSTILE_SECRET` (`turnstile_placeholder`), any origin isn't https, or the pepper is missing or short.
 - A `config.php` that can't load (missing, a syntax error, not returning an array) is also a bare 503; it logs `config_error` to `<config folder>/logs/api.log` if that `logs` folder already exists.
 - Leaving `owner_email` empty (OPEN_QUESTIONS Q1) is allowed: leads are stored with `email_status = skipped`.
@@ -26,6 +26,8 @@ The `php` binary follows the website's PHP version (E24). Commands are capped at
 | Owner-email retry | every 15 min (`*/15 * * * *`) | `php /home/<user>/domains/pritamtours.in/public_html/api/_lib/cron/retry-email.php` |
 | Purge + log rotation | daily 03:30 IST = 22:00 UTC (`0 22 * * *`) **(verify the cron timezone)** | `php /home/<user>/domains/pritamtours.in/public_html/api/_lib/cron/purge.php` |
 
+The plan allows only 2 jobs (E23): since 2026-12-05 both are production's, and staging has none (purge its test leads by hand when needed).
+
 Expected output: `retry-email: sent N, failed N` / `purge: rate_limits N, enquiries N, log kept|rotated`. `… config refused` means the prod guard tripped (the config check below says why); `… db unavailable` means the DB connect failed.
 
 **hPanel's form appears to add `/usr/bin/php /home/<user>/` in front of what you type** (inferred from the job list and output, not seen in the form), so enter only the part after `/home/<user>/` (e.g. `domains/pritamtours.in/public_html/api/_lib/cron/retry-email.php`). Pasting the full command doubled the prefix on staging (observed 2026-12-03 through the API: the job's output was `Could not open input file: /home/<user>//usr/bin/php`). A job created through the Hostinger API runs its command as given. Staging scripts live under `public_html/staging/api/_lib/cron/`.
@@ -36,7 +38,7 @@ Expected output: `retry-email: sent N, failed N` / `purge: rate_limits N, enquir
 
 - `guard`: the same problem list as the endpoints (`ok` = none). `secret`: `real` (starts `0x`), `test`, `placeholder`, `empty` or `other`. `len`: its length. `stray=1`: a character outside printable ASCII (space, newline, non-breaking or zero-width space, smart quote). `keys`: how many `'secret' =>` lines the file has (2+ means the last one wins).
 - `cf`: Cloudflare's answer to the secret with a junk token. `secret_ok` (only for a `real` secret) means Cloudflare knows the secret; `cf:invalid-input-secret` means it doesn't.
-- `leads`: rows in `enquiries` (`db_fail` = no connection). `last`: the log's last event (time, event, code).
+- `leads`: rows in `enquiries`, or `db_fail:<n>` with the MySQL error number (never the message, which names the user and host): `1045` user or password wrong, `1044`/`1049` database name wrong, `2002`/`2005` host wrong (e.g. still `DB_HOST`), `1146` tables missing (import `001_init.sql`). `last`: the log's last event (time, event, code).
 - `config=<code>` alone means the file didn't load (`config_missing`, `config_invalid` or an exception class).
 
 ## 4. Health and logs
@@ -81,7 +83,7 @@ curl -s -o /dev/null -w '%{http_code}' https://pritamtours.in/api/_lib/bootstrap
 curl -s -o /dev/null -w '%{http_code}' https://pritamtours.in/api/enquiry.php          # 405
 curl -s https://pritamtours.in/api/health.php                                          # {"ok":true}
 ```
-Never POST a valid enquiry to production (§0 rule 4); `scripts/smoke.sh` (Phase 5) sends only invalid ones. It runs all of the above after every deploy, plus compression; the www line only for production.
+Never POST a valid enquiry to production (§0 rule 4); `scripts/smoke.sh` (Phase 5) sends only invalid ones. It runs all of the above after every deploy, plus compression; the www line only for production. On production it also checks the site stays indexable (no `X-Robots-Tag`, no noindex meta, robots allows crawling, canonical on the production origin).
 
 - **HTTPS:** hPanel's "Force HTTPS" toggle, not `.htaccess` (a redirect behind the CDN can loop).
 - **HSTS ramp:** `max-age=300` at launch → `86400` after a week → `31536000` after a month (edit `public/.htaccess`, redeploy). No `includeSubDomains` or preload yet.
@@ -95,6 +97,8 @@ Never POST a valid enquiry to production (§0 rule 4); `scripts/smoke.sh` (Phase
 - Built site with PHP: `php -S 127.0.0.1:8080 -t dist scripts/router.php`. `php -S` ignores `.htaccess`.
 
 ## 8. Edge-case register (§9.5)
+
+The **Manual** rows are step by step in [MANUAL_CHECKS.md](MANUAL_CHECKS.md), with which checks to repeat after changing a component.
 
 | Case | Where it is covered |
 |---|---|

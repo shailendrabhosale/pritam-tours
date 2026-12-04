@@ -193,8 +193,11 @@ final class App
         }
         try {
             $leads = (string) (new LeadRepository(LeadRepository::connect($config->db())))->count();
-        } catch (\PDOException) {
-            $leads = 'db_fail';
+        } catch (\PDOException $e) {
+            // The MySQL error number only (1045 user/password, 1044/1049 database name, 2002/2005 host,
+            // 1146 no table): the message names the user and host, so it is never printed.
+            $no = $e->errorInfo[1] ?? $e->getCode();
+            $leads = 'db_fail:' . preg_replace('/[^0-9A-Za-z]/', '', (string) $no);
         }
         // The log holds whitelisted keys only (Log::KEYS), so its last event is safe to print.
         $last = 'none';

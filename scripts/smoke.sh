@@ -54,6 +54,13 @@ if [ "$STAGING" = 1 ]; then
     got="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$BASE$p")"
     [ "$got" = 401 ] && ok "no auth $p → 401" || bad "no auth $p → $got (want 401)"
   done
+else
+  # Production must stay indexable: nothing from staging may leak into it.
+  printf '%s' "$headers" | grep -qi '^x-robots-tag:' && bad "production sends x-robots-tag" || ok "no x-robots-tag"
+  # No grep -q on $home: it exits at the first match, and under pipefail printf's SIGPIPE flips the result.
+  printf '%s' "$home" | grep -iE '<meta[^>]*name="robots"[^>]*noindex' >/dev/null && bad "production / has a noindex meta" || ok "no noindex meta on /"
+  curl -s --max-time 20 "$BASE/robots.txt" | grep -q '^Disallow: /$' && bad "production robots.txt disallows crawling" || ok "robots allows crawling"
+  printf '%s' "$home" | grep -F "<link rel=\"canonical\" href=\"$ORIGIN/\">" >/dev/null && ok "canonical $ORIGIN/" || bad "canonical on / isn't $ORIGIN/"
 fi
 
 # 4. Hashed assets are cached for a year.
