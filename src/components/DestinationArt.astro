@@ -19,11 +19,13 @@ const C = {
 const sky: Record<ArtTheme, string> = {
   hill: '#6fcbe0', plateau: '#ffb347', monsoon: '#8fb8cc', ridge: '#ff9a62', coast: '#4fc3d9', konkan: '#ffc26b',
   sea: '#38b6d1', heritage: '#ff9a62', vineyard: '#ffc26b', pilgrim: '#ffa45c', goa: '#ff8a6b', city: '#7ea6ff',
+  cove: '#7fd6c9', surf: '#5aa9e6', shack: '#ff7a9a', crescent: '#c3a6ff', cliff: '#9cc9f5',
 };
 const sun: Record<ArtTheme, [number, number, number]> = {
   hill: [238, 52, 22], plateau: [80, 48, 20], monsoon: [250, 44, 16], ridge: [60, 56, 22], coast: [250, 60, 24],
   konkan: [90, 64, 26], sea: [240, 48, 22], heritage: [250, 54, 22], vineyard: [70, 50, 22], pilgrim: [240, 52, 22],
-  goa: [160, 88, 30], city: [70, 50, 20],
+  goa: [160, 88, 30], city: [70, 50, 20], cove: [236, 44, 18], surf: [72, 44, 20], shack: [250, 104, 24],
+  crescent: [236, 46, 20], cliff: [86, 46, 18],
 };
 
 const sea = (y: number) =>
@@ -45,6 +47,12 @@ const scenes: Record<ArtTheme, string> = {
   pilgrim: `<path d="M0 152q80-18 160-4t160-6v38H0z" fill="${C.green}"/><path d="M130 150V110l10-8V86l20-34 20 34v16l10 8v40z" fill="${C.orange}"/><path d="M160 52V34l16 6-16 6" fill="${C.action}"/><path d="M152 150v-20a8 8 0 0 1 16 0v20z" fill="${C.ink}" opacity=".5"/><path d="M60 150v-24h50v24zm150 0v-24h50v24z" fill="${C.pink}"/>`,
   goa: `${sea(104)}<path d="M0 148q100-30 200-12t120 2v42H0z" fill="${C.sun}" opacity=".7"/>${palm(56, 150)}${palm(96, 156)}`,
   city: `<path d="M0 120h30V84h24v36h16V64h30v56h20V90h26v30h174v60H0z" fill="${C.deep}" opacity=".75"/><path d="M0 132h320v48H0z" fill="${C.green}" opacity=".5"/><path d="M150 132q25-36 50 0t50 0 50 0" fill="none" stroke="${C.paper}" stroke-width="5"/><path d="M140 132h180" stroke="${C.paper}" stroke-width="5"/>`,
+  // Each Goa beach and the second Konkan coast card get a scene of their own (no two cards share art).
+  cove: `${sea(100)}<path d="M0 180V88q34-12 62 4t34 44q4 26-6 44z" fill="${C.deep}"/><path d="M320 180V80q-34-8-62 10t-30 46q0 26 10 44z" fill="${C.green}"/><path d="M70 180q90-40 180 0z" fill="${C.sun}" opacity=".75"/><path d="M140 122h40l-6 8h-28z" fill="${C.action}"/><path d="M160 120V96l16 22z" fill="${C.paper}"/>`,
+  surf: `${sea(92)}<path d="M0 122q20-12 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0v18H0z" fill="${C.paper}" opacity=".55"/><path d="M0 146q90-16 180-4t140-6v44H0z" fill="${C.sun}" opacity=".8"/><path d="M104 170v-30m132 26v-28" stroke="${C.ink}" stroke-width="3" stroke-linecap="round"/><path d="M82 142q22-24 44 0z" fill="${C.orange}"/><path d="M216 140q20-22 40 0z" fill="${C.pink}"/><path d="M140 164h34l-4 8h-34z" fill="${C.action}" opacity=".8"/>`,
+  shack: `${sea(106)}<path d="M0 150q90-22 180-10t140-2v42H0z" fill="${C.sun}" opacity=".6"/><path d="M84 150v-28h64v28z" fill="${C.cream}"/><path d="M74 124l42-26 42 26z" fill="${C.deep}"/><path d="M108 150v-18h16v18z" fill="${C.action}"/><path d="M158 112q30 14 64 0" fill="none" stroke="${C.ink}" stroke-width="1.5"/><path d="M172 119h.01m16 2h.01m16-3h.01" stroke="${C.sun}" stroke-width="6" stroke-linecap="round"/>${palm(222, 156)}<path d="M46 164l14-14m-14 14h20l10-12" fill="none" stroke="${C.action}" stroke-width="3" stroke-linecap="round"/>`,
+  crescent: `${sea(98)}<path d="M184 180q20-64 136-80v80z" fill="${C.deep}"/><path d="M40 180q40-36 130-38t150-8v46z" fill="${C.sun}" opacity=".8"/>${palm(208, 146)}${palm(244, 136)}<path d="M70 124q34 10 68 0l-8 8h-52z" fill="${C.action}"/><path d="M84 118h40" stroke="${C.ink}" stroke-width="2"/>`,
+  cliff: `${sea(118)}<path d="M0 166q60-10 140-2v16H0z" fill="${C.sun}" opacity=".5"/><path d="M168 180V102l20-10 24 6 22-12 28 8 58-6v92z" fill="${C.action}"/><path d="M168 102l20-10 24 6 22-12 28 8 58-6v12l-58 6-28-8-22 12-24-6-20 10z" fill="${C.green}"/><path d="M160 140q-12-12-2-26m-12 30q-14-6-10-20" fill="none" stroke="${C.paper}" stroke-width="3" stroke-linecap="round" opacity=".85"/><path d="M60 76q6-6 12 0 6-6 12 0m24 14q5-5 10 0 5-5 10 0" fill="none" stroke="${C.ink}" stroke-width="2" stroke-linecap="round"/>`,
 };
 
 const [sx, sy, sr] = sun[theme];
