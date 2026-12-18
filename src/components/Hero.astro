@@ -1,6 +1,7 @@
 ---
-// Hero (§6.1, D8): compact below 640 px so the trip tabs and first field sit in the first viewport;
-// full scenery with the form beside it from sm up. The LCP element is the H1 text.
+// Hero (§6.1, D8): compact below 640 px so the trip tabs and first field sit in the first viewport, with the
+// scenery reduced to a thin strip under the form; full scenery with the form beside it from sm up.
+// The LCP element is the H1 text.
 // Scenery is CSS + one inline SVG (§6.2, ≤ 6 KB), vector even after photos arrive (DECISIONS P16).
 // Motion (global.css "Motion system"): masked H1 lines, a sunrise, hill layers rising in, pointer
 // parallax (motion.ts), the sun sinking and the hills settling as you scroll, a car on the coast road.
@@ -10,15 +11,15 @@ const road = 'M-40 214C140 186 260 226 470 204S820 170 1260 210';
 ---
 
 <section class="hero-sunset on-dark relative isolate overflow-hidden text-white" data-hero aria-labelledby="hero-title">
-  <div class="pointer-events-none absolute inset-0 -z-10 hidden sm:block" aria-hidden="true">
-    <div class="scroll-sun absolute bottom-48 left-[18%] lg:bottom-44 lg:left-[24%]">
+  <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+    <div class="scroll-sun absolute bottom-24 left-[14%] sm:bottom-48 sm:left-[18%] lg:bottom-44 lg:left-[24%]">
       <div class="par par-sun">
-        <div class="hero-orb striped intro-sun relative size-36 animate-breathe lg:size-52"></div>
+        <div class="hero-orb striped intro-sun relative size-16 animate-breathe sm:size-36 lg:size-52"></div>
       </div>
     </div>
-    <div class="cloud top-24 left-0 animate-drift"></div>
-    <div class="cloud top-52 left-0 scale-75 animate-drift-slow"></div>
-    <svg class="absolute inset-x-0 bottom-0 h-72 w-full" viewBox="0 0 1200 240" preserveAspectRatio="xMidYMax slice" focusable="false">
+    <div class="cloud top-24 left-0 hidden animate-drift sm:block"></div>
+    <div class="cloud top-52 left-0 hidden scale-75 animate-drift-slow sm:block"></div>
+    <svg class="hero-strip absolute inset-x-0 bottom-0 h-28 w-full sm:h-72" viewBox="0 0 1200 240" preserveAspectRatio="xMidYMax slice" focusable="false">
       <g class="scroll-2"><g class="par par-1"><g class="intro-layer-1">
         <path d="M0 150h1200v90H0z" fill="#a3236b" opacity=".45" />
         <path class="animate-shimmer" d="M820 142h120m-90 10h60m-30 10h20" stroke="#fff1b0" stroke-width="3" stroke-linecap="round" />
@@ -49,7 +50,7 @@ const road = 'M-40 214C140 186 260 226 470 204S820 170 1260 210';
     </svg>
   </div>
 
-  <div class="wrap grid gap-6 pt-3 pb-10 sm:pt-12 sm:pb-80 lg:grid-cols-[1.05fr_1fr] lg:items-start lg:gap-12 lg:pb-28">
+  <div class="wrap grid gap-6 pt-3 pb-28 sm:pt-12 sm:pb-80 lg:grid-cols-[1.05fr_1fr] lg:items-start lg:gap-12 lg:pb-28">
     <div class="lg:pt-12">
       <p class="kicker intro-fade">Round trips · One way · Sightseeing</p>
       <h1 id="hero-title" class="mt-3 text-[clamp(2.4rem,1.3rem+4.4vw,4.75rem)] leading-[1.02] tracking-tight text-white sm:mt-5">

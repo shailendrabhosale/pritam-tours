@@ -31,6 +31,9 @@ const white = '#ffffff';
 const mango = c.mango;
 /** The hero form is frosted glass: plum at 62 % over the sunset; the lightest point behind it is mango. */
 const glassWorst = blend(c.plum, 0.62, mango);
+/** Hero clouds drift behind the kicker and H1: sky-top at the opacity global.css gives .cloud, over the lightest text-zone stop. */
+const cloudOpacity = Number(css.match(/\.cloud \{[^}]*opacity:\s*([\d.]+)/)![1]);
+const cloudWorst = blend(c['sky-top'], cloudOpacity, c.lagoon);
 
 // DECISIONS P17: sunset theme. AA: ≥ 4.5:1 text.
 const text: [string, string, string][] = [
@@ -66,6 +69,9 @@ const text: [string, string, string][] = [
   ['sun links on cream', c.sun, c.cream],
   ['plum count on plum/40 over sun (checked mood chip badge)', c.plum, blend(c.plum, 0.4, c.sun)],
   ['ink on plum/50 over glass (unchecked trip tab)', c.ink, blend(c.plum, 0.5, glassWorst)],
+  ['white on a cloud over lagoon (hero H1)', white, cloudWorst],
+  ['ink on white/10 over a cloud over lagoon (hero kicker)', c.ink, blend(white, 0.1, cloudWorst)],
+  ['foam on a cloud over lagoon (hero lead)', c.foam, cloudWorst],
 ];
 const ui: [string, string, string][] = [
   ['ink focus ring on cream', c.ink, c.cream],

@@ -5,7 +5,8 @@ import raw from '@catalog';
 export type TripTypeId = 'round_trip' | 'one_way' | 'sightseeing';
 export type ArtTheme =
   | 'hill' | 'plateau' | 'monsoon' | 'ridge' | 'coast' | 'konkan'
-  | 'sea' | 'heritage' | 'vineyard' | 'pilgrim' | 'goa' | 'city';
+  | 'sea' | 'heritage' | 'vineyard' | 'pilgrim' | 'goa' | 'city'
+  | 'cove' | 'surf' | 'shack' | 'crescent' | 'cliff';
 export type VehicleArtKind = 'car' | 'suv' | 'van' | 'van-long' | 'bus';
 export type TrustIcon = 'chat' | 'seats' | 'route' | 'clock' | 'shield' | 'sparkle';
 
@@ -96,6 +97,7 @@ export type MoodId = (typeof moods)[number]['id'];
 const MOOD: Record<ArtTheme, Exclude<MoodId, 'all'>> = {
   hill: 'hills', plateau: 'hills', ridge: 'hills', monsoon: 'hills',
   coast: 'beaches', sea: 'beaches', konkan: 'beaches', goa: 'beaches',
+  cove: 'beaches', surf: 'beaches', shack: 'beaches', crescent: 'beaches', cliff: 'beaches',
   pilgrim: 'temples', heritage: 'temples',
   city: 'cities', vineyard: 'cities',
 };

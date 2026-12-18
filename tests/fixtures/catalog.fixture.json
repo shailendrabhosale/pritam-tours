@@ -139,7 +139,7 @@
       "slug": "ratnagiri",
       "name": "Ratnagiri",
       "region": "Maharashtra",
-      "theme": "coast",
+      "theme": "cliff",
       "blurb": "Plan a trip along the Konkan coast to Ratnagiri.",
       "page": false
     },
@@ -187,7 +187,7 @@
       "slug": "south-goa",
       "name": "South Goa",
       "region": "Goa",
-      "theme": "goa",
+      "theme": "cove",
       "blurb": "Plan a beach trip to South Goa.",
       "page": false
     },
@@ -195,7 +195,7 @@
       "slug": "calangute",
       "name": "Calangute",
       "region": "Goa",
-      "theme": "goa",
+      "theme": "surf",
       "blurb": "Plan a trip to Calangute on the North Goa coast.",
       "page": false
     },
@@ -203,7 +203,7 @@
       "slug": "baga",
       "name": "Baga",
       "region": "Goa",
-      "theme": "goa",
+      "theme": "shack",
       "blurb": "Plan a trip to Baga beach in North Goa.",
       "page": false
     },
@@ -219,7 +219,7 @@
       "slug": "palolem",
       "name": "Palolem",
       "region": "Goa",
-      "theme": "goa",
+      "theme": "crescent",
       "blurb": "Plan a trip to Palolem in South Goa.",
       "page": false
     }
