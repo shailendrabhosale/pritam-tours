@@ -48,6 +48,10 @@ describe.each([
     expect(new Set(c.destinations.map((d) => d.slug)).size).toBe(17);
   });
 
+  it('gives every destination card its own art scene', () => {
+    expect(new Set(c.destinations.map((d) => d.theme)).size).toBe(c.destinations.length);
+  });
+
   it('lists exactly the placements the site can produce', () => {
     expect([...c.placements].sort()).toEqual(derivedPlacements(c).sort());
   });

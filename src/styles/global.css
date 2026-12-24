@@ -230,6 +230,19 @@
   .section-title {
     @apply text-[clamp(1.9rem,1.3rem+2.4vw,3rem)];
   }
+  /* Card grid with no hole in its last row (the 5 vehicle cards): 2 columns from sm, where an odd last card
+     spans both; 3 from lg on a 6-track grid, where two leftover cards span 3 tracks each. */
+  .grid-fill {
+    @apply grid gap-5 sm:grid-cols-2 lg:grid-cols-6;
+  }
+  @media (width >= 40rem) and (width < 64rem) {
+    .grid-fill > :last-child:nth-child(odd) { grid-column: span 2; }
+  }
+  @media (width >= 64rem) {
+    .grid-fill > * { grid-column: span 2; }
+    .grid-fill > :nth-last-child(2):nth-child(3n + 1),
+    .grid-fill > :last-child:nth-child(3n + 2) { grid-column: span 3; }
+  }
   .field-label {
     @apply mb-1 block font-semibold;
   }
@@ -368,8 +381,12 @@
   -webkit-mask-image: linear-gradient(180deg, #000 52%, transparent 52% 57%, #000 57% 66%, transparent 66% 71%, #000 71% 79%, transparent 79% 84%, #000 84%);
   mask-image: linear-gradient(180deg, #000 52%, transparent 52% 57%, #000 57% 66%, transparent 66% 71%, #000 71% 79%, transparent 79% 84%, #000 84%);
 }
+/* Sunset-lit haze. The clouds drift behind the H1 and kicker, so they stay faint: opacity on the whole
+   cloud (not an rgba fill) keeps the overlap with ::before from doubling up (contrast.test "cloud"). */
 .cloud {
-  @apply absolute h-8 w-28 rounded-full bg-white/70;
+  @apply absolute h-8 w-28 rounded-full;
+  background: var(--color-sky-top);
+  opacity: 0.22;
 }
 .cloud::before {
   content: "";
@@ -436,15 +453,28 @@
 @keyframes pt-sink { to { transform: translateY(120px) scale(0.92); } }
 @keyframes pt-sink-1 { to { transform: translateY(70px); } }
 @keyframes pt-sink-2 { to { transform: translateY(36px); } }
+@keyframes pt-settle { from { transform: translateY(var(--settle)); } }
 @keyframes pt-grow-x { from { transform: scaleX(0); } }
-@keyframes pt-ribbon-left { from { transform: translateX(4%); } to { transform: translateX(-38%); } }
-@keyframes pt-ribbon-right { from { transform: translateX(-38%); } to { transform: translateX(4%); } }
+@keyframes pt-ribbon-left { from { transform: translateX(0); } to { transform: translateX(-42%); } }
+@keyframes pt-ribbon-right { from { transform: translateX(-42%); } to { transform: translateX(0); } }
 @keyframes pt-pan { from { translate: 0 -5%; } to { translate: 0 5%; } } /* translate, so the hover zoom (transform) still works */
 .scroll-progress {
   display: none;
 }
 @supports (animation-timeline: scroll()) {
   @media screen and (prefers-reduced-motion: no-preference) {
+    /* view() follows the nearest scroll container, and overflow: hidden makes one, so timelines inside these
+       boxes would never move. clip crops the same without that (every browser in this block supports it). */
+    [data-hero], .ribbon, .card:has(> .media), .media {
+      overflow: clip;
+    }
+    /* Longhands only, never the `animation` shorthand: the build's minifier (Lightning CSS) folds
+       animation-timeline into the shorthand, which browsers reject, and the whole declaration is dropped.
+       Both regressions: layout.spec "scroll-linked animations run and follow the page scroll". */
+    .scroll-progress, .scroll-sun, .scroll-1, .scroll-2, .ribbon-left, .ribbon-right, .route-draw::before, .media > svg {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+    }
     .scroll-progress {
       position: fixed;
       inset: 0 0 auto;
@@ -453,17 +483,30 @@
       height: 4px;
       transform-origin: 0 50%;
       background: linear-gradient(90deg, var(--color-pink), var(--color-orange), var(--color-sun));
-      animation: pt-grow-x linear both;
+      animation-name: pt-grow-x;
       animation-timeline: scroll(root);
       pointer-events: none;
     }
-    .scroll-sun { animation: pt-sink linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
-    .scroll-1 { animation: pt-sink-1 linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
-    .scroll-2 { animation: pt-sink-2 linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
-    .ribbon-left { animation: pt-ribbon-left linear both; animation-timeline: view(); }
-    .ribbon-right { animation: pt-ribbon-right linear both; animation-timeline: view(); }
-    .route-draw::before { transform-origin: 0 50%; animation: pt-grow-x linear both; animation-timeline: view(); animation-range: entry 20% cover 55%; }
-    .media > svg { scale: 1.14; animation: pt-pan linear both; animation-timeline: view(); }
+    @media (width >= 40rem) {
+      .scroll-sun, .scroll-1, .scroll-2 { animation-timeline: scroll(root); animation-range: 0 100vh; }
+      .scroll-sun { animation-name: pt-sink; }
+      .scroll-1 { animation-name: pt-sink-1; }
+      .scroll-2 { animation-name: pt-sink-2; }
+    }
+    /* Below sm the scenery is a thin strip under the form (D8), so it rises as it scrolls into view instead.
+       --settle on the hill groups is in SVG user units; the sun is HTML, so CSS px. */
+    @media (width < 40rem) {
+      .hero-strip { view-timeline-name: --strip; }
+      .scroll-sun, .scroll-1, .scroll-2 { animation-name: pt-settle; animation-range: entry 0% cover 35%; }
+      .scroll-1, .scroll-2 { animation-timeline: --strip; }
+      .scroll-sun { animation-timeline: view(); --settle: 40px; }
+      .scroll-1 { --settle: 60px; }
+      .scroll-2 { --settle: 30px; }
+    }
+    .ribbon-left { animation-name: pt-ribbon-left; animation-timeline: view(); }
+    .ribbon-right { animation-name: pt-ribbon-right; animation-timeline: view(); }
+    .route-draw::before { transform-origin: 0 50%; animation-name: pt-grow-x; animation-timeline: view(); animation-range: entry 20% cover 55%; }
+    .media > svg { scale: 1.14; animation-name: pt-pan; animation-timeline: view(); }
   }
 }
 

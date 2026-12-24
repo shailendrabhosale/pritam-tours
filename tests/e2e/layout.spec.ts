@@ -1,5 +1,5 @@
 // Phase 1 gate: no overflow at 4 widths, mobile form-first (D8), sticky bar (D9), keyboard menu, no-JS fallback.
-import { FIXTURE_PAGES, REAL_PAGES, expect, test } from './fixtures';
+import { FIXTURE, FIXTURE_PAGES, REAL_PAGES, expect, test } from './fixtures';
 
 const WIDTHS = [360, 390, 768, 1280];
 
@@ -58,6 +58,104 @@ test('desktop never shows the sticky bar', async ({ page, isMobile }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/terms/');
   await expect(page.getByRole('navigation', { name: 'Quick actions' })).toBeHidden();
+});
+
+// The band's hill art (40 % plum) would darken the plum body text below 4.5:1, so the text must clear its
+// crest, which sits a third of the way down the SVG (path min y ≈ 32 of 96).
+test.describe('contact band text clears the hill art', () => {
+  test.skip(({ isMobile }) => isMobile, 'widths are set explicitly in the desktop projects');
+  for (const width of WIDTHS) {
+    test(`at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      const text = await page.locator('#contact p').boundingBox();
+      const art = await page.locator('#contact .on-light > svg').boundingBox();
+      expect(text!.y + text!.height).toBeLessThanOrEqual(art!.y + art!.height / 3);
+    });
+  }
+});
+
+// Below 640 px the hero scenery is a strip under the form (D8). The glass form's contrast assumes mango is the
+// lightest thing behind it (contrast.test "glass"), so neither the strip nor the brighter sun may sit behind it.
+test('phone hero shows the scenery strip below the form, not behind it', async ({ page }) => {
+  // Resting layout: the form's entrance and the strip's rise only ever move things down, away from each other.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  const form = await page.locator('#enquiry').boundingBox();
+  const strip = await page.locator('[data-hero] .hero-strip').boundingBox();
+  const sun = await page.locator('[data-hero] .hero-orb').boundingBox();
+  expect(strip!.height).toBeGreaterThan(0);
+  expect(strip!.y).toBeGreaterThanOrEqual(form!.y + form!.height - 1);
+  expect(sun!.y).toBeGreaterThanOrEqual(form!.y + form!.height);
+});
+
+// Scroll-linked motion (P16). Two ways it silently stopped: the CSS minifier folded animation-timeline into the
+// `animation` shorthand, which browsers reject; and view() follows the nearest scroll container, which any
+// overflow: hidden box is, so timelines inside the hero, the ribbon and the card frames never moved.
+test('scroll-linked animations run and follow the page scroll', async ({ page, isMobile }) => {
+  await page.goto('/');
+  test.skip(!(await page.evaluate(() => CSS.supports('animation-timeline: scroll()'))), 'no scroll-driven animations here');
+  const names = await page.evaluate(() =>
+    ['.scroll-progress', '.scroll-1', '.ribbon-left', '.media > svg'].map((s) => getComputedStyle(document.querySelector(s)!).animationName),
+  );
+  expect(names).not.toContain('none');
+  // Phones: the hero strip rises as it scrolls in (desktop's hero layers use the root scroller instead).
+  for (const selector of ['.ribbon-left', '.media > svg', ...(isMobile ? ['.hero-strip .scroll-1'] : [])]) {
+    const progressWhenTopAt = (share: number) =>
+      page.evaluate(
+        async ([sel, at]) => {
+          const el = document.querySelector(sel)!;
+          scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight * at, behavior: 'instant' });
+          await new Promise((r) => setTimeout(r, 100));
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          return el.getAnimations()[0].effect!.getComputedTiming().progress;
+        },
+        [selector, share] as const,
+      );
+    expect(await progressWhenTopAt(0.95), selector).not.toBe(await progressWhenTopAt(0.3));
+  }
+});
+
+// Section rhythm: from the destinations down, neighbouring sections' content sits 40–120 px apart, so none
+// leaves a wide empty band and none starts flush against the one before (fixture: optional sections on).
+test.describe('section spacing below the destinations', () => {
+  test.skip(({ isMobile }) => isMobile, 'widths are set explicitly in the desktop projects');
+  for (const width of WIDTHS) {
+    for (const path of ['/', `${FIXTURE}/`]) {
+      test(`${path} at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(path);
+        const gaps = await page.evaluate(() => {
+          const all = [...document.querySelectorAll('main section')];
+          const boxes = all.slice(all.findIndex((s) => s.id === 'destinations')).map((s) => ({
+            name: s.id || s.getAttribute('aria-labelledby'),
+            box: s.querySelector('.wrap')!.getBoundingClientRect(),
+          }));
+          return boxes.slice(1).map((b, i) => ({ pair: `${boxes[i].name} → ${b.name}`, gap: b.box.top - boxes[i].box.bottom }));
+        });
+        expect(gaps.length).toBeGreaterThan(0);
+        for (const { pair, gap } of gaps) {
+          expect.soft(gap, pair).toBeGreaterThanOrEqual(40);
+          expect.soft(gap, pair).toBeLessThanOrEqual(120);
+        }
+      });
+    }
+  }
+});
+
+// Five vehicle cards: the last grid row has no hole, so the last card ends at the grid's right edge.
+test.describe('vehicle grid fills its last row', () => {
+  test.skip(({ isMobile }) => isMobile, 'widths are set explicitly in the desktop projects');
+  for (const width of WIDTHS) {
+    test(`at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      const grid = await page.locator('#vehicles ul').boundingBox();
+      const last = await page.locator('#vehicles ul > li').last().boundingBox();
+      expect(Math.abs(last!.x + last!.width - (grid!.x + grid!.width))).toBeLessThan(1);
+    });
+  }
 });
 
 test('mobile menu: button toggles, Escape closes and returns focus', async ({ page }) => {
