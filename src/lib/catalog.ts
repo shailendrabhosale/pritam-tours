@@ -12,6 +12,8 @@ export type TrustIcon = 'chat' | 'seats' | 'route' | 'clock' | 'shield' | 'spark
 
 export interface Business {
   name: string;
+  /** Other names customers search for (DECISIONS P27). */
+  alternateNames: string[];
   origin: string;
   /** Calls only. WhatsApp enquiries go to `whatsapp`, a separate number (DECISIONS P26). */
   phoneDisplay: string;

@@ -129,6 +129,7 @@ Since then (2026-12-04): `REMOTE_ADDR` is the visitor's (E31), the CDN passes PO
 
 ## UNVERIFIED
 
+- P27: the pritamcabs.in → home page redirect on the host (the domain isn't bought yet); whether the real Googlebot gets through (E30; Search Console live test).
 - Phase 2 on real devices (§13): popup handoff into the WhatsApp app on Android Chrome and iPhone Safari, the same-tab fallback in Instagram/Facebook/Gmail in-app browsers, WhatsApp Web on desktop Chrome/Edge/Firefox, real bfcache return, the date picker. Real Turnstile tokens against a server: one verified on staging on 2026-12-04 (log row); token expiry after 5 min is still untested. The `MAX_WA_URL = 6000` ceiling.
 
 - P17 on real devices: the mood `:has()` filter and the `backdrop-filter` glass on real iOS Safari and Android Chrome; "Surprise me" with a real screen reader (NVDA / VoiceOver); printing the dark theme.
