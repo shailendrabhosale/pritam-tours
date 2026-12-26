@@ -2,6 +2,9 @@
 // Decorative kinetic ribbon of catalog destination names. The two rows slide in opposite directions as
 // the band scrolls through view (scroll-driven, so it only moves while the visitor scrolls: no
 // auto-playing motion). aria-hidden: the same names are in the destinations list below.
+// The outlined row fills its letters with the band's colour over the stroke: the font's letters are built from
+// overlapping shapes, and a see-through fill shows every overlap as a line inside the letter.
+// Pulled up by the height of its torn edge, so that edge lies on the trust strip instead of on the page.
 import { catalog } from '../lib/catalog';
 
 const names = catalog.destinations.map((d) => d.name);
@@ -9,13 +12,13 @@ const half = Math.ceil(names.length / 2);
 const rows = [names.slice(0, half), names.slice(half)];
 ---
 
-<div class="ribbon torn-strip grain overflow-hidden bg-mango py-6 sm:py-8" aria-hidden="true">
+<div class="ribbon torn-strip grain relative -mt-3.5 overflow-hidden bg-mango py-6 sm:py-8" aria-hidden="true">
   {
     rows.map((row, i) => (
       <p
         class:list={[
           'flex w-max gap-8 font-heading text-[clamp(2.5rem,1.5rem+5vw,6rem)] leading-none font-extrabold whitespace-nowrap',
-          i === 0 ? 'ribbon-left text-plum' : 'ribbon-right mt-2 text-transparent [-webkit-text-stroke:2px_var(--color-plum)]',
+          i === 0 ? 'ribbon-left text-plum' : 'ribbon-right mt-2 text-mango [-webkit-text-stroke:4px_var(--color-plum)] [paint-order:stroke_fill]',
         ]}
       >
         {[...row, ...row].map((n) => (

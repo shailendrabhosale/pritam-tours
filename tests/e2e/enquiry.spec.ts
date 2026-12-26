@@ -141,6 +141,19 @@ test.describe('form behaviour (§9.1)', () => {
     expect(posted).toBe(false);
   });
 
+  test('a rejected field shows the error border, not the "filled in" one', async ({ page }) => {
+    await page.goto('/');
+    await field(page, 'pickupLocation').fill('Kolhapur');
+    await field(page, 'mobile').fill('123');
+    await submit(page).click();
+    await expect(field(page, 'mobile')).toHaveAttribute('aria-invalid', 'true');
+    await expect(field(page, 'mobile')).toHaveCSS('border-color', 'rgb(194, 24, 91)');
+    await expect(field(page, 'pickupLocation')).toHaveCSS('border-color', 'rgb(142, 42, 158)');
+    // Optional and untouched: neither border.
+    const plain = await field(page, 'notes').evaluate((e) => getComputedStyle(e).borderColor);
+    expect(['rgb(194, 24, 91)', 'rgb(142, 42, 158)']).not.toContain(plain);
+  });
+
   test('trip switching shows the right fields and clears hidden ones', async ({ page }) => {
     await page.goto('/');
     await tab(page, 'round_trip').click();

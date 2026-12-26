@@ -379,8 +379,10 @@
     outline-offset: 1px;
     box-shadow: 0 0 0 5px rgb(255 211 79 / 0.35);
   }
-  /* Selection feedback once the visitor has filled a field correctly (:user-valid waits for interaction). */
-  .field:user-valid {
+  /* Selection feedback once the visitor has filled a field correctly (:user-valid waits for interaction).
+     Required fields only: an empty optional field counts as valid after a failed send. Never a field our own
+     rules rejected: the browser finds any text valid. */
+  .field:required:user-valid:not([aria-invalid="true"]) {
     @apply border-sea;
   }
   textarea.field {
@@ -427,6 +429,17 @@
   @starting-style {
     opacity: 0;
     translate: 0 -6px;
+  }
+}
+
+/* The phone menu drops in when it opens. */
+@media (width < 48rem) and (prefers-reduced-motion: no-preference) {
+  [data-nav][data-open] {
+    transition: opacity 180ms var(--ease-out-soft), translate 180ms var(--ease-out-soft);
+    @starting-style {
+      opacity: 0;
+      translate: 0 -8px;
+    }
   }
 }
 
@@ -497,6 +510,13 @@
   border: 3px dashed rgb(255 241 176 / 0.55);
   border-radius: inherit;
 }
+/* The hero sun sets behind the hills, so its second disc shows at the top right, as a paper crescent. */
+.intro-sun {
+  box-shadow: 0.3rem -0.1rem 0 var(--color-orange);
+}
+@media (width >= 40rem) {
+  .intro-sun { box-shadow: 0.7rem -0.2rem 0 var(--color-orange); }
+}
 /* Chalk-outline clouds drift behind the H1 and kicker, so they stay faint (contrast.test "cloud"). */
 .cloud {
   @apply absolute w-28 text-sky-top;
@@ -546,8 +566,9 @@
   .mask-line:nth-child(3) > .intro-rise { animation-delay: 180ms; }
   .intro-fade { animation: pt-fade-up 800ms var(--ease-out-expo) 260ms both; }
   .intro-fade-2 { animation: pt-fade-up 800ms var(--ease-out-expo) 380ms both; }
-  .intro-float { animation: pt-float-in 1000ms var(--ease-out-expo) 160ms both; }
-  .intro-sun { animation: pt-sunrise 1600ms var(--ease-out-expo) 100ms both; }
+  /* backwards, not both: a finished opacity animation that still applies isolates the form from the scene, and its glass has nothing to blur. */
+  .intro-float { animation: pt-float-in 1000ms var(--ease-out-expo) 160ms backwards; }
+  .intro-sun { animation: pt-sunrise 1600ms var(--ease-out-expo) 100ms both, pt-breathe 6s ease-in-out 1.7s infinite; }
   .intro-layer-1 { animation: pt-layer-in 1400ms var(--ease-out-expo) 120ms both; }
   .intro-layer-2 { animation: pt-layer-in 1400ms var(--ease-out-expo) 220ms both; }
   .intro-layer-3 { animation: pt-layer-in 1400ms var(--ease-out-expo) 320ms both; }
@@ -564,11 +585,16 @@
 .par-sun { --depth: -14; }
 
 /* Scroll-linked motion (scroll-driven animations; static where unsupported). */
-@keyframes pt-sink { to { transform: translateY(120px) scale(0.92); } }
+@keyframes pt-sun-arc {
+  0% { transform: translateY(90px); }
+  30%, 60% { transform: none; }
+  100% { transform: translateY(120px) scale(0.92); }
+}
 @keyframes pt-sink-1 { to { transform: translateY(70px); } }
 @keyframes pt-sink-2 { to { transform: translateY(36px); } }
 @keyframes pt-settle { from { transform: translateY(var(--settle)); } }
 @keyframes pt-grow-x { from { transform: scaleX(0); } }
+@keyframes pt-wipe-x { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } } /* a wipe keeps dots round; scaleX squashes them */
 @keyframes pt-ribbon-left { from { transform: translateX(0); } to { transform: translateX(-42%); } }
 @keyframes pt-ribbon-right { from { transform: translateX(-42%); } to { transform: translateX(0); } }
 @keyframes pt-pan { from { translate: 0 -5%; } to { translate: 0 5%; } } /* translate, so the hover zoom (transform) still works */
@@ -601,25 +627,32 @@
       animation-timeline: scroll(root);
       pointer-events: none;
     }
+    /* The hill groups move with the strip's passage through the screen, the sun with its own. */
+    .hero-strip { view-timeline-name: --strip; }
+    .scroll-1, .scroll-2 { animation-timeline: --strip; }
+    .scroll-sun { animation-timeline: view(); }
+    /* The sun rises as the scenery scrolls in, stands while it is in full view, then sets. */
     @media (width >= 40rem) {
-      .scroll-sun, .scroll-1, .scroll-2 { animation-timeline: scroll(root); animation-range: 0 100vh; }
-      .scroll-sun { animation-name: pt-sink; }
+      .scroll-sun { animation-name: pt-sun-arc; animation-range: cover 0% cover 100%; }
+      .scroll-1, .scroll-2 { animation-range: cover 42% cover 70%; }
       .scroll-1 { animation-name: pt-sink-1; }
       .scroll-2 { animation-name: pt-sink-2; }
+    }
+    /* Landscape phones: the scenery fills the short screen, so the sun would have set before it is all in view. */
+    @media (width >= 40rem) and (height < 36rem) {
+      .scroll-sun, .scroll-1, .scroll-2 { animation-name: none; }
     }
     /* Below sm the scenery is a thin strip under the form (D8), so it rises as it scrolls into view instead.
        --settle on the hill groups is in SVG user units; the sun is HTML, so CSS px. */
     @media (width < 40rem) {
-      .hero-strip { view-timeline-name: --strip; }
       .scroll-sun, .scroll-1, .scroll-2 { animation-name: pt-settle; animation-range: entry 0% cover 35%; }
-      .scroll-1, .scroll-2 { animation-timeline: --strip; }
-      .scroll-sun { animation-timeline: view(); --settle: 40px; }
+      .scroll-sun { --settle: 40px; }
       .scroll-1 { --settle: 60px; }
       .scroll-2 { --settle: 30px; }
     }
     .ribbon-left { animation-name: pt-ribbon-left; animation-timeline: view(); }
     .ribbon-right { animation-name: pt-ribbon-right; animation-timeline: view(); }
-    .route-draw::before { transform-origin: 0 50%; animation-name: pt-grow-x; animation-timeline: view(); animation-range: entry 20% cover 55%; }
+    .route-draw::before { animation-name: pt-wipe-x; animation-timeline: view(); animation-range: entry 20% cover 55%; }
     .media > svg { scale: 1.14; animation-name: pt-pan; animation-timeline: view(); }
   }
 }
@@ -640,7 +673,7 @@
     inset: 0;
     z-index: 20;
     border-radius: inherit;
-    background: radial-gradient(circle at calc(50% + var(--tx, 0) * 50%) calc(50% + var(--ty, 0) * 50%), rgb(255 255 255 / 0.4), transparent 45%);
+    background: radial-gradient(circle at calc(50% + var(--tx, 0) * 50%) calc(50% + var(--ty, 0) * 50%), rgb(255 255 255 / 0.12), transparent 45%); /* faint: it lies over the card's text */
     opacity: 0;
     transition: opacity 300ms ease;
     pointer-events: none;
@@ -672,6 +705,7 @@
   [data-reveal] .reveal:not(.is-in) .drive-in { translate: 80px 0; opacity: 0; }
   [data-reveal] .reveal .drive-in { transition: translate 1100ms var(--ease-out-expo) 200ms, opacity 500ms ease 200ms; }
   [data-reveal] .reveal-title:not(.is-in) { clip-path: inset(0 0 100% 0); translate: 0 0.5em; }
+  [data-reveal] .reveal-title.is-in { clip-path: inset(-0.2em); } /* not none, which can't be animated to; room for descenders */
   [data-reveal] .reveal-title { transition: clip-path 900ms var(--ease-out-expo), translate 900ms var(--ease-out-expo); }
 }
 
