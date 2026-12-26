@@ -2,15 +2,21 @@
 // Hero (§6.1, D8): compact below 640 px so the trip tabs and first field sit in the first viewport, with the
 // scenery reduced to a thin strip under the form; full scenery with the form beside it from sm up.
 // The LCP element is the H1 text.
-// Scenery is CSS + inline SVG (§6.2), vector even after photos arrive (DECISIONS P16): a paper-cut sunset
+// Scenery is CSS + inline SVG (§6.2), except the car when there is a picture of it (P25): a paper-cut sunset
 // (P24) of torn paper strips and hills, each layer casting a small shadow on the one behind it. .scroll-sun has
 // no size, so its `bottom` places the sun's top edge: about two thirds of the sun clears the first paper strip.
 // Motion (global.css "Motion system"): masked H1 lines, a sunrise, hill layers rising in, pointer
 // parallax (motion.ts), the sun sinking and the hills settling as you scroll, a car on the coast road.
+import type { ImageMetadata } from 'astro';
 import Icon from './Icon.astro';
+import OwnerFrame from './OwnerFrame.astro';
 import { motifs } from '../lib/doodles';
 
-const road = 'M-40 214C140 186 260 226 470 204S820 170 1260 210';
+// A cut-out picture, facing right (scripts/vehicle-stickers.mjs). Without one the car is drawn.
+const car = Object.values(import.meta.glob<{ default: ImageMetadata }>('../assets/vehicles/hero.webp', { eager: true }))[0]?.default;
+
+// Starts and ends far enough outside the 1200-unit scene to hide the whole car. Same path as .art-vehicle.
+const road = 'M-80 218C120 186 260 226 470 204S820 170 1280 212';
 
 /** A paper strip across the 1200-unit scene with a torn top edge near `y`. Seeded, so every build draws the same edge. */
 const torn = (y: number, seed: number) => {
@@ -77,11 +83,15 @@ const shade = '#12061b';
         <path d={front} fill="#1a0a26" />
         <path class="art-route" d={road} fill="none" stroke="#ffd34f" stroke-width="4" stroke-linecap="round" opacity=".9" />
         <g class="art-vehicle animate-drive">
-          <g transform="translate(-36 -28)">
-            <path d="M4 26V16q2-5 9-6l14-8q4-2 9-2h24q7 0 10 5l7 9q10 1 12 5v7z" fill="#ff5c8a" />
-            <path d="M29 5h10v9H20zm14 0h14l5 9H43z" fill="#ffd34f" />
-            <circle cx="22" cy="28" r="6" fill="#fff9e9" /><circle cx="71" cy="28" r="6" fill="#fff9e9" />
-          </g>
+          {car ? (
+            <image href={car.src} x="-60" y="-43.5" width="120" height="47.5" />
+          ) : (
+            <g transform="translate(-36 -28)">
+              <path d="M4 26V16q2-5 9-6l14-8q4-2 9-2h24q7 0 10 5l7 9q10 1 12 5v7z" fill="#fff6ec" />
+              <path d="M29 5h10v9H20zm14 0h14l5 9H43z" fill="#3b1a5a" />
+              <circle cx="22" cy="28" r="6" fill="#1a0a26" stroke="#fff6ec" stroke-width="2" /><circle cx="71" cy="28" r="6" fill="#1a0a26" stroke="#fff6ec" stroke-width="2" />
+            </g>
+          )}
         </g>
         <g transform="translate(1080 112)">
           <path d="M10 100q-6-44 8-84" fill="none" stroke="#1a0a26" stroke-width="6" stroke-linecap="round" />
@@ -98,11 +108,14 @@ const shade = '#12061b';
   <div class="wrap grid gap-6 pt-3 pb-40 sm:pt-12 sm:pb-80 lg:grid-cols-[1.05fr_1fr] lg:items-start lg:gap-12 lg:pb-28">
     <div class="lg:pt-12">
       <p class="kicker intro-fade">Round trips · One way · Sightseeing</p>
-      <h1 id="hero-title" class="mt-3 text-[clamp(2.4rem,1.3rem+4.4vw,4.75rem)] leading-[1.02] tracking-tight text-white sm:mt-5">
-        <span class="mask-line"><span class="intro-rise">Plan your <span class="inline-block animate-bob text-sun">trip</span>.</span></span>{' '}
-        <span class="mask-line"><span class="intro-rise">Find your</span></span>{' '}
-        <span class="mask-line"><span class="intro-rise">getaway.</span></span>
-      </h1>
+      <div class="hero-head mt-3 sm:mt-5 sm:max-lg:max-w-146">
+        <h1 id="hero-title" class="min-w-0 flex-1 sm:col-start-1 sm:row-start-1 text-[clamp(2.4rem,1.3rem+4.4vw,4.75rem)] leading-[1.02] tracking-tight text-white">
+          <span class="mask-line"><span class="intro-rise">Plan your <span class="inline-block animate-bob text-sun">trip</span>.</span></span>{' '}
+          <span class="mask-line"><span class="intro-rise">Find your</span></span>{' '}
+          <span class="mask-line"><span class="intro-rise">getaway.</span></span>
+        </h1>
+        <OwnerFrame />
+      </div>
       <p class="intro-fade mt-3 max-w-xl text-lg text-foam sm:mt-5 sm:text-xl">
         Misty hill stations, Konkan beaches, temple towns and Goa. Pick a mood, choose your ride and start planning.
       </p>

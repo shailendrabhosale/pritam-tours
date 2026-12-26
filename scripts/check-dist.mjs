@@ -155,7 +155,8 @@ const approvedCopy = [
 const BANNED = [/₹/, /\/km\b/i, /\blowest price/i, /\bcheapest\b/i, /\b24\/7\b/, /\b24\*7\b/, /\bverified drivers?\b/i, /\bratings?\b/i];
 
 const CSP_REQUIRED = ["default-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", 'script-src', 'style-src'];
-const LD_BANNED = ['aggregateRating', 'review', 'reviews', 'openingHours', 'openingHoursSpecification', 'address', 'areaServed'];
+const LD_BANNED = ['aggregateRating', 'review', 'reviews', 'openingHours', 'openingHoursSpecification', 'areaServed'];
+if (!catalog.business.address) LD_BANNED.push('address');
 
 // Own JS = the entry file plus every chunk it statically imports (Phase 2's island will split).
 const IMPORT_RE = /(?:\bimport|\bfrom)\s*\(?\s*["']([^"']+\.js)["']/g;

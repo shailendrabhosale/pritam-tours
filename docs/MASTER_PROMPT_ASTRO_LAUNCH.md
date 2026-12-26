@@ -53,15 +53,16 @@ The site turns a visitor on mobile data into a WhatsApp enquiry to the owner in 
 |---|---|
 | Business name | Pritam Tours and Travels |
 | Domain | pritamtours.in (canonical origin `https://pritamtours.in`; www → apex 301) |
-| Public phone | `+91 7083184709` (display) · `tel:+917083184709` |
-| WhatsApp target | `917083184709` (digits only: country code, no `+`, no leading 0) |
+| Public phone (calls) | `+91 9022009191` (display) · `tel:+919022009191` (changed 2026-12-26, DECISIONS P26; was `+91 7083184709`) |
+| Address | Kolhapur Central Bus Stand (KBS), Station Road, Shahupuri, Kolhapur – 416003 (given 2026-12-26, P26) |
+| WhatsApp target (enquiry form and every "Message us" link) | `917083184709` (digits only: country code, no `+`, no leading 0) |
 | Trip types | Round Trip · One Way · Sightseeing (default: Round Trip) |
 | Vehicle wording (owner-approved, category level only) | "5 and 7-seater cars and SUVs" · "12 and 17-seater Tempo Travellers" · "Buses up to 50 seats". Subtitle: **"Vehicle options from 5-seater to 50-seater."** Do not imply makes, owned vehicles, amenities, availability or specifications. |
 | Fares | **No fares anywhere on the site.** The owner quotes each enquiry after receiving pickup, drop, trip type or package, and dates. |
 | Nature of the form | An **enquiry**, never a booking. The customer reviews the prepared message in WhatsApp and taps Send. Never show "booked" or "confirmed". |
 | Packages | Owner-confirmed concept: optional tap-to-add cards. **The list is empty until the owner supplies it.** While it is empty, hide the section. Never invent packages. |
 | Imagery | Temporary template until the owner sends approved files with usage permission: SVG placeholder logo and favicon, plus SVG/CSS destination art. No stock photos and no remote images. |
-| Not confirmed (never state) | Fares, discounts, reviews, ratings, awards, staff, hours, address, fleet inventory, guarantees, customer history, **service area or pickup cities**. Also unconfirmed: 24/7 availability, "verified/professional drivers", "clean/AC vehicles", on-time pickup, typical reply time, luggage capacity, and outstation / airport / local-rental / corporate services. These stay out of the copy until the owner confirms each one (§16). |
+| Not confirmed (never state) | Fares, discounts, reviews, ratings, awards, staff, hours, fleet inventory, guarantees, customer history, **service area or pickup cities**. Also unconfirmed: 24/7 availability, "verified/professional drivers", "clean/AC vehicles", on-time pickup, typical reply time, luggage capacity, and outstation / airport / local-rental / corporate services. These stay out of the copy until the owner confirms each one (§16). |
 | Placeholder slots (empty until the owner fills them) | `catalog.business.gbpUrl`, `email`, `social[]` · `catalog.trustClaims[]` (each with `confirmed: false` until approved) · `catalog.faqs[]` answers marked `ownerApproved` · `catalog.routes[]`. Render nothing for an empty or unconfirmed slot. |
 
 **Destination catalog** (17 cards carried over from the current site; owner confirmation of coverage and descriptions is **pending**, so keep the copy neutral):
@@ -448,7 +449,7 @@ localStorage key `pt_outbox_v1`, holding at most 3 items, each ≤ 24 h old (exp
 ## 10. SEO, metadata, privacy, security headers
 
 - **Per page:** `<title>`, meta description, canonical (absolute, trailing slash), OG title, description and url, `og:image` only once an approved 1200×630 image exists, `theme-color`, SVG favicon plus 180 px PNG apple-touch-icon (from the placeholder logo).
-- **JSON-LD** `TravelAgency`: `name`, `url`, `telephone: "+91-7083184709"`. Add `areaServed`, `address` and `openingHours` **only after owner confirmation**. Add `sameAs` (GBP and social URLs) only when they are set in the catalog. Never add `aggregateRating` or reviews. Skip the WebSite `SearchAction` (there is no site search). Route pages get `BreadcrumbList` (Home › Routes › <route>).
+- **JSON-LD** `TravelAgency`: `name`, `url`, `telephone: "+91-9022009191"`, `address` (P26). Add `areaServed` and `openingHours` **only after owner confirmation**. Add `sameAs` (GBP and social URLs) only when they are set in the catalog. Never add `aggregateRating` or reviews. Skip the WebSite `SearchAction` (there is no site search). Route pages get `BreadcrumbList` (Home › Routes › <route>).
 - **Title and meta copy:** no prices, "lowest", "cheapest", "24*7" or "best" claims. Pattern: "<Topic> | Pritam Tours and Travels". The description says what the visitor can do: "Send your trip details and get a personal quote on WhatsApp."
 - **Google Business Profile block (D11):** rendered only when `catalog.business.gbpUrl` is set: "See us on Google" (`gbpUrl`) + "Get directions" (owner-supplied Maps URL). **No hardcoded rating or review count.** It would go stale and become an unverifiable claim. No third-party review widget either (third-party JS, CSP and performance cost).
 - **Footer legal and social:** Privacy and Terms always (both must resolve, D15). Social icons only for URLs set in `catalog.business.social`. No developer credit.

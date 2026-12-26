@@ -41,6 +41,17 @@ const good = {
 };
 
 describe('check-dist', () => {
+  it('allows a JSON-LD address only when the catalog has one', () => {
+    const files = { ...good, 'index.html': good['index.html'].replace('</body>', '<script type="application/ld+json">{"address":{}}</script></body>') };
+    expect(run(files).out).toContain('check-dist: OK');
+    const catalog = JSON.parse(readFileSync('src/data/catalog.json', 'utf8'));
+    catalog.business.address = null;
+    const dir = mkdtempSync(join(tmpdir(), 'pt-check-dist-'));
+    dirs.push(dir);
+    writeFileSync(join(dir, 'catalog.json'), JSON.stringify(catalog));
+    expect(run(files, { PT_CATALOG: join(dir, 'catalog.json') }).out).toContain('JSON-LD contains "address"');
+  });
+
   it('passes a clean dist', () => {
     const r = run(good);
     expect(r.out).toContain('check-dist: OK');

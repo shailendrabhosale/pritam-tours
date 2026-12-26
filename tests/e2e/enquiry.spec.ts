@@ -1,6 +1,6 @@
 // Enquiry island (§9, §13): trip switching, validation, prefill from every CTA, both WhatsApp handoff paths
 // (D1), the immediate fallback (D2) and the outbox. wa.me, Turnstile and the endpoint are stubbed (fixtures.ts).
-import type { Page, Request } from '@playwright/test';
+import type { Locator, Page, Request } from '@playwright/test';
 import { addDays, istNow } from '../../src/lib/dates';
 import { test, expect, FIXTURE } from './fixtures';
 
@@ -19,6 +19,12 @@ async function fillOneWay(page: Page) {
   await field(page, 'passengers').fill('2');
   await field(page, 'customerName').fill('Test Person');
   await field(page, 'mobile').fill('+91 98765 43210');
+}
+/** Brings a card's button to the middle of the screen first, as a visitor would. A bare click() may leave it at the
+    bottom edge, where the sticky bar slides in over it between press and release. */
+async function press(cta: Locator) {
+  await cta.scrollIntoViewIfNeeded();
+  await cta.click();
 }
 /** Resolves with the JSON body of the next enquiry POST. */
 const nextLead = (page: Page) =>
@@ -60,7 +66,7 @@ test.describe('handoff (D1, D2)', () => {
     // The popup's URL is browser-normalised (' left unescaped), so compare the decoded text.
     expect(new URL((await tapHere.getAttribute('href'))!).searchParams.get('text')).toBe(text);
     await expect(tapHere).toHaveAttribute('rel', 'noopener noreferrer');
-    await expect(status.getByRole('link', { name: /Or call us on/ })).toHaveAttribute('href', 'tel:+917083184709');
+    await expect(status.getByRole('link', { name: /Or call us on/ })).toHaveAttribute('href', 'tel:+919022009191');
   });
 
   test('popup blocked: falls back to the same tab', async ({ page }) => {
@@ -174,7 +180,7 @@ test.describe('form behaviour (§9.1)', () => {
 test.describe('prefill (§9.1)', () => {
   test('destination card: One Way, destination, focus pickup, warns of the trip change, records cta', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('link', { name: 'Plan this trip to Alibaug' }).click();
+    await press(page.getByRole('link', { name: 'Plan this trip to Alibaug' }));
     await expect(page.locator('#trip-one_way')).toBeChecked();
     await expect(field(page, 'destinationId')).toHaveValue('alibaug');
     await expect(field(page, 'pickupLocation')).toBeFocused();
@@ -191,21 +197,21 @@ test.describe('prefill (§9.1)', () => {
   test('a CTA never overwrites a field outside its own target', async ({ page }) => {
     await page.goto('/');
     await field(page, 'pickupLocation').fill('My own pickup');
-    await page.getByRole('link', { name: 'Plan this trip to Lonavala' }).click();
+    await press(page.getByRole('link', { name: 'Plan this trip to Lonavala' }));
     await expect(field(page, 'pickupLocation')).toHaveValue('My own pickup');
     await expect(field(page, 'destinationId')).toHaveValue('lonavala');
   });
 
   test('service CTA sets the trip and focuses pickup', async ({ page }) => {
     await page.goto('/');
-    await page.locator('[data-cta="service-sightseeing"]').click();
+    await press(page.locator('[data-cta="service-sightseeing"]'));
     await expect(page.locator('#trip-sightseeing')).toBeChecked();
     await expect(field(page, 'pickupLocation')).toBeFocused();
   });
 
   test('vehicle card sets the vehicle and focuses the name', async ({ page }) => {
     await page.goto('/');
-    await page.locator('[data-cta="vehicle-tt_12"]').click();
+    await press(page.locator('[data-cta="vehicle-tt_12"]'));
     await expect(field(page, 'vehicle')).toHaveValue('tt_12');
     await expect(field(page, 'customerName')).toBeFocused();
     await field(page, 'passengers').fill('20');
@@ -224,7 +230,7 @@ test.describe('prefill (§9.1)', () => {
 
   test('route chip (fixture): One Way, pickup and drop, focus the date', async ({ page }) => {
     await page.goto(`${FIXTURE}/`);
-    await page.locator('[data-cta="route-fc-to-fixture-hills"]').click();
+    await press(page.locator('[data-cta="route-fc-to-fixture-hills"]'));
     await expect(page.locator('#trip-one_way')).toBeChecked();
     await expect(field(page, 'pickupLocation')).toHaveValue('Fixture City');
     await expect(field(page, 'destinationId')).toHaveValue('other');
@@ -234,7 +240,7 @@ test.describe('prefill (§9.1)', () => {
 
   test('package card (fixture) ticks the package', async ({ page }) => {
     await page.goto(`${FIXTURE}/`);
-    await page.locator('[data-cta="package-fixture-pkg-b"]').click();
+    await press(page.locator('[data-cta="package-fixture-pkg-b"]'));
     await expect(page.locator('#pkg-fixture-pkg-b')).toBeChecked();
     await expect(page.locator('#pkg-fixture-pkg-b')).toBeFocused();
   });
@@ -271,7 +277,7 @@ test.describe('every CTA records its placement as cta (§7.1, §13)', () => {
   for (const [what, url, cta] of cases) {
     test(what, async ({ page }) => {
       await page.goto(url);
-      await page.locator(`[data-cta="${cta}"]`).click();
+      await press(page.locator(`[data-cta="${cta}"]`));
       await fillOneWay(page);
       await page.evaluate(() => {
         window.open = () => ({}) as Window;

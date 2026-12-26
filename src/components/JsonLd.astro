@@ -1,6 +1,6 @@
 ---
-// TravelAgency JSON-LD (§10). areaServed, address and openingHours stay out until the owner confirms them;
-// sameAs only lists URLs set in the catalog. Never aggregateRating or reviews.
+// TravelAgency JSON-LD (§10). areaServed and openingHours stay out until the owner confirms them;
+// address and sameAs only appear when set in the catalog. Never aggregateRating or reviews.
 import { business } from '../lib/catalog';
 
 interface Props {
@@ -16,6 +16,10 @@ const agency: Record<string, unknown> = {
   url: new URL('/', Astro.site).href, // the build's site, like the canonical (staging points at staging)
   telephone: business.phoneJsonLd,
 };
+if (business.address) {
+  const { street, city, postalCode } = business.address;
+  agency.address = { '@type': 'PostalAddress', streetAddress: street, addressLocality: city, postalCode, addressCountry: 'IN' };
+}
 if (sameAs.length) agency.sameAs = sameAs;
 const graph = { '@context': 'https://schema.org', '@graph': [agency, ...extra] };
 // Escape "<" so no catalog string can close the script element.

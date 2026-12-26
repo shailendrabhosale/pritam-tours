@@ -28,8 +28,9 @@ describe.each([
     expect(c.business).toMatchObject({
       name: 'Pritam Tours and Travels',
       origin: 'https://pritamtours.in',
-      phoneE164: '+917083184709',
+      phoneE164: '+919022009191',
       whatsapp: '917083184709',
+      address: { street: 'Kolhapur Central Bus Stand (KBS), Station Road, Shahupuri', city: 'Kolhapur', postalCode: '416003' },
     });
   });
 
