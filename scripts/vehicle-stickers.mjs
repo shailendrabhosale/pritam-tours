@@ -1,8 +1,8 @@
 // Turns cut-out vehicle pictures into the stickers on the vehicle cards (DECISIONS P25): a thin ink contour and
 // a cream die-cut border. Run by hand after adding or replacing a picture; the results are committed.
 //   node scripts/vehicle-stickers.mjs [folder]     (default .local/vehicles, git-ignored)
-// Input: 5.png, 7.png, 12.png, 17.png, 50.png with a transparent background, facing left. Any may be missing;
-// 12 and 17 then come from our own drawings in scripts/vehicle-drawings.
+// Input: 5.png, 7.png, 12.png, 17.png, 50.png with a transparent background, facing left. Any may be missing.
+// Check new pictures for another company's marks and readable number plates first.
 // 7H.png (facing right) is the car on the hero's road: only trimmed and resized, no contour or border.
 // Every sticker shares one canvas with the wheels on the same line, so the cards need no per-vehicle CSS.
 import { existsSync, mkdirSync } from 'node:fs';
@@ -14,7 +14,7 @@ const to = 'src/assets/vehicles';
 const OUT = { left: 50, top: 50, width: 1080, height: 470 }; // the sticker, about 3× its size on a phone
 const W = 1180, H = 570; // worked on with 50 px to spare all round, so the border is never cut off by the edge
 const INK = 3, BORDER = 17, ROUND = 26; // contour, border and notch rounding, in canvas pixels
-const vehicles = { 5: ['seat_5', 800], 7: ['seat_7', 830], 12: ['tt_12', 790], 17: ['tt_17', 850], 50: ['bus_50', 1030] };
+const vehicles = { 5: ['seat_5', 800], 7: ['seat_7', 830], 12: ['tt_12', 790], 17: ['tt_17', 940], 50: ['bus_50', 1030] };
 
 /** Distance from every pixel to the nearest one where `on` is set (exact: Felzenszwalb & Huttenlocher). */
 function distance(on) {
@@ -52,8 +52,8 @@ if (existsSync(join(from, '7H.png'))) {
   console.log(`7H.png -> ${to}/hero.webp`);
 }
 for (const [name, [id, width]] of Object.entries(vehicles)) {
-  const file = [join(from, `${name}.png`), `scripts/vehicle-drawings/${name}.svg`].find(existsSync);
-  if (!file) { console.log(`${name}.png: not in ${from}, skipped`); continue; }
+  const file = join(from, `${name}.png`);
+  if (!existsSync(file)) { console.log(`${name}.png: not in ${from}, skipped`); continue; }
   const { isOpaque } = await sharp(file).stats();
   if (isOpaque) { console.error(`${name}.png: the background isn't transparent, skipped`); process.exitCode = 1; continue; }
 
