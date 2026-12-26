@@ -36,7 +36,7 @@ test.describe('sticky mobile bar (D9)', () => {
     await expect(bar).toBeHidden();
     await page.evaluate(() => window.scrollTo({ top: document.getElementById('services')!.offsetTop, behavior: 'instant' }));
     await expect(bar).toBeVisible();
-    await expect(bar.getByRole('link', { name: 'Call' })).toHaveAttribute('href', 'tel:+917083184709');
+    await expect(bar.getByRole('link', { name: 'Call' })).toHaveAttribute('href', 'tel:+919022009191');
     await expect(bar.getByRole('link', { name: 'Plan trip' })).toHaveAttribute('href', '#enquiry');
     await page.evaluate(() => document.getElementById('enquiry')!.scrollIntoView({ behavior: 'instant' }));
     await expect(bar).toBeHidden();
@@ -68,7 +68,7 @@ test.describe('contact band text clears the hill art', () => {
     test(`at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/');
-      const text = await page.locator('#contact p').boundingBox();
+      const text = await page.locator('#contact address').boundingBox();
       const art = await page.locator('#contact .on-light > svg').boundingBox();
       expect(text!.y + text!.height).toBeLessThanOrEqual(art!.y + art!.height / 3);
     });
@@ -88,6 +88,35 @@ test('phone hero shows the scenery strip below the form, not behind it', async (
   expect(strip!.height).toBeGreaterThan(0);
   expect(strip!.y).toBeGreaterThanOrEqual(form!.y + form!.height - 1);
   expect(sun!.y).toBeGreaterThanOrEqual(form!.y + form!.height);
+});
+
+// The owner's framed photo (P25) fills the space beside the headline; it must not cover any words.
+test.describe('owner photo clears the headline and the lead', () => {
+  test.skip(({ isMobile }) => isMobile, 'widths are set explicitly in the desktop projects');
+  for (const width of [320, ...WIDTHS, 1024]) {
+    test(`at ${width}px`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      test.skip((await page.locator('.owner-frame').count()) === 0, 'no owner photo yet');
+      const hits = await page.evaluate(() => {
+        const text = (el: Element) => {
+          const r = document.createRange();
+          r.selectNodeContents(el);
+          return r.getBoundingClientRect();
+        };
+        const parts = [...document.querySelectorAll('.owner-frame .bg-field, .owner-frame figcaption')].map((e) => e.getBoundingClientRect());
+        const words = [...document.querySelectorAll('#hero-title .intro-rise'), document.querySelector('.owner-frame')!.parentElement!.nextElementSibling!];
+        // Line boxes are taller than the letters: allow a sixth of the line at the top and bottom.
+        return words.filter((el, i) => {
+          const w = text(el);
+          const pad = i < 3 ? w.height / 6 : 0;
+          return parts.some((f) => f.left < w.right && f.right > w.left && f.top < w.bottom - pad && f.bottom > w.top + pad);
+        }).map((el) => el.textContent!.trim().slice(0, 20));
+      });
+      expect(hits).toEqual([]);
+    });
+  }
 });
 
 // Scroll-linked motion (P16). Two ways it silently stopped: the CSS minifier folded animation-timeline into the
@@ -195,7 +224,7 @@ test('the <noscript> block offers call and a tagged WhatsApp link', async ({ pag
   const block = html.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1];
   expect(block).toBeTruthy();
   await page.setContent(`<main>${block}</main>`);
-  await expect(page.getByText('This form needs JavaScript. You can call us on +91 7083184709 or message us on WhatsApp.')).toBeVisible();
-  await expect(page.getByRole('link', { name: '+91 7083184709' })).toHaveAttribute('href', 'tel:+917083184709');
+  await expect(page.getByText('This form needs JavaScript. You can call us on +91 9022009191 or message us on WhatsApp.')).toBeVisible();
+  await expect(page.getByRole('link', { name: '+91 9022009191' })).toHaveAttribute('href', 'tel:+919022009191');
   await expect(page.getByRole('link', { name: 'message us on WhatsApp' })).toHaveAttribute('href', /noscript\)$/);
 });

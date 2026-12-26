@@ -2,7 +2,7 @@
 // Footer (§6.1): fixed disclaimer, Privacy and Terms always, social links only when set. No developer credit.
 import Logo from './Logo.astro';
 import WaLink from './WaLink.astro';
-import { business, telHref } from '../lib/catalog';
+import { addressLine, business, telHref } from '../lib/catalog';
 
 const year = new Date().getFullYear();
 ---
@@ -14,6 +14,7 @@ const year = new Date().getFullYear();
       <p class="mt-4 max-w-md text-muted">
         WhatsApp enquiries are not confirmed bookings. Fares are shared after reviewing your trip details.
       </p>
+      {addressLine && <address class="mt-4 max-w-md text-muted not-italic">{addressLine}</address>}
     </div>
     <nav aria-label="Footer">
       <ul class="grid gap-1 sm:grid-cols-2">

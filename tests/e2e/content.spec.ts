@@ -139,6 +139,13 @@ test('SEO files: robots, sitemap, canonical and JSON-LD', async ({ page, request
     '@type': 'TravelAgency',
     name: 'Pritam Tours and Travels',
     url: 'https://pritamtours.in/',
-    telephone: '+91-7083184709',
+    telephone: '+91-9022009191',
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: 'Kolhapur Central Bus Stand (KBS), Station Road, Shahupuri',
+      addressLocality: 'Kolhapur',
+      postalCode: '416003',
+      addressCountry: 'IN',
+    },
   });
 });

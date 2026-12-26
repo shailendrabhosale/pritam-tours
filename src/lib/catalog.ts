@@ -13,14 +13,18 @@ export type TrustIcon = 'chat' | 'seats' | 'route' | 'clock' | 'shield' | 'spark
 export interface Business {
   name: string;
   origin: string;
+  /** Calls only. WhatsApp enquiries go to `whatsapp`, a separate number (DECISIONS P26). */
   phoneDisplay: string;
   phoneE164: string;
   phoneJsonLd: string;
   whatsapp: string;
   gbpUrl: string | null;
   mapsUrl: string | null;
+  address: { street: string; city: string; postalCode: string } | null;
   email: string | null;
   social: { label: string; url: string }[];
+  /** Named beside the hero headline, with the photo in src/assets/owner.*. */
+  owner?: { name: string; role: string };
 }
 export interface TripType { id: TripTypeId; label: string; title: string; blurb: string; cta: string }
 export interface Vehicle { id: string; label: string; seats: number | null; seatsLabel?: string; art?: VehicleArtKind }
@@ -78,6 +82,7 @@ export const destinationPages = catalog.destinations.filter((d) => d.page);
 export const routePages = catalog.routes.filter((r) => r.page);
 export const regions = [...new Set(catalog.destinations.map((d) => d.region))];
 
+export const addressLine = business.address && `${business.address.street}, ${business.address.city} – ${business.address.postalCode}`;
 export const telHref = `tel:${business.phoneE164}`;
 
 /** Slug rule from §2: lowercase, non-alphanumerics → "-". */

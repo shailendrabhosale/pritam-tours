@@ -1,0 +1,63 @@
+---
+// Ink-doodle backdrop for a vehicle sticker (DECISIONS P25): a skyline of its own, four sky motifs from
+// lib/doodles.ts and a road. Generic places only. Percentages and tiles fit any panel width.
+import { motifs, type Motif } from '../lib/doodles';
+import type { VehicleArtKind } from '../lib/catalog';
+
+interface Props {
+  kind: VehicleArtKind;
+}
+const { kind } = Astro.props;
+
+// Skylines: one 240 × 60 tile each, starting and ending at the same height.
+const scenes: Record<VehicleArtKind, { skyline: string; sky: [Motif, Motif, Motif, Motif] }> = {
+  car: { // town
+    skyline: 'M0 40h18V22h24v18h10V12h10l6-8 6 8h10v28h14V26h28v14h12V16h22v24h16V30l12-9 12 9v10h40M26 28h.01m8 0h.01M66 20h.01m8 0h.01M106 32h.01m10 0h.01M144 24h.01m10 0h.01',
+    sky: ['cloud', 'sun', 'pin', 'star'],
+  },
+  suv: { // hills
+    skyline: 'M0 44c20-24 40-24 60-4 16-30 50-32 72 0 14-16 34-16 48 2 16-22 40-20 60 2',
+    sky: ['cloud', 'birds', 'sun', 'leaf'],
+  },
+  van: { // ghats
+    skyline: 'M0 44l34-34 14 14 12-16 36 36 26-26 18 18 16-22 44 30 20-16 20 16',
+    sky: ['raincloud', 'sparkle', 'chai', 'umbrella'],
+  },
+  'van-long': { // coast
+    skyline: 'M0 28q15-12 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0M0 42q15-12 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0',
+    sky: ['gull', 'sun', 'sailboat', 'palm'],
+  },
+  bus: { // temple town
+    skyline: 'M0 44h20V30a16 16 0 0 1 32 0v14h24V26h8v-6h8v6h8v-6h8v6h8v18h24l10-34 10 34h20V32a12 12 0 0 1 24 0v12h36',
+    sky: ['camera', 'cloud', 'suitcase', 'notes'],
+  },
+};
+const { skyline, sky } = scenes[kind];
+// x, y, size, rotation; the left 40 % is for the seats tape.
+const spots: [string, number, number, number][] = [['42%', 10, 36, -6], ['56%', 30, 30, 8], ['70%', 8, 36, -4], ['85%', 26, 34, 10]];
+---
+
+<svg class="absolute inset-0 size-full text-plum" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id={`skyline-${kind}`} width="240" height="60" patternUnits="userSpaceOnUse">
+      <path d={skyline} />
+    </pattern>
+    <pattern id={`road-${kind}`} width="72" height="44" patternUnits="userSpaceOnUse">
+      <path d="M0 3q18-2 36 0t36 0" />
+      <path d="M8 27h34" stroke-width="3" />
+    </pattern>
+  </defs>
+  <svg y="100%" height="100%" overflow="visible">
+    <rect transform="translate(0 -105)" width="100%" height="60" fill={`url(#skyline-${kind})`} stroke="none" opacity="0.55" />
+    <g transform="translate(0 -44)" stroke="none">
+      <rect y="3" width="100%" height="41" fill="currentColor" opacity="0.14" />
+      <rect width="100%" height="44" fill={`url(#road-${kind})`} opacity="0.55" />
+    </g>
+  </svg>
+  <g opacity="0.6">
+    {sky.map((m, i) => {
+      const [x, y, size, turn] = spots[i];
+      return <svg x={x} y={y} width={size} height={size} viewBox="0 0 32 32" overflow="visible"><path transform={`rotate(${turn} 16 16)`} d={motifs[m]} /></svg>;
+    })}
+  </g>
+</svg>

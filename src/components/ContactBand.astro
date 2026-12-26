@@ -1,8 +1,8 @@
 ---
-// Contact band (§6.1): tap-to-call and a WhatsApp link tagged "contact".
+// Contact band (§6.1): tap-to-call, a WhatsApp link tagged "contact", and the address when set.
 import Icon from './Icon.astro';
 import WaLink from './WaLink.astro';
-import { business, telHref } from '../lib/catalog';
+import { addressLine, business, telHref } from '../lib/catalog';
 ---
 
 <section id="contact" class="scroll-mt-4 py-12 sm:py-14" aria-labelledby="contact-title">
@@ -25,6 +25,7 @@ import { business, telHref } from '../lib/catalog';
         <div>
           <h2 id="contact-title" class="reveal-title section-title text-plum">Prefer to talk?</h2>
           <p class="mt-3 text-lg">Call us on {business.phoneDisplay}, or send us a message.</p>
+          {addressLine && <address class="mt-2 max-w-md not-italic">{addressLine}</address>}
         </div>
         <div class="flex flex-wrap gap-4">
           <a href={telHref} class="btn btn-action text-lg" data-magnetic><Icon name="phone" />Call {business.phoneDisplay}</a>

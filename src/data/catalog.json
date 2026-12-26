@@ -2,12 +2,17 @@
   "business": {
     "name": "Pritam Tours and Travels",
     "origin": "https://pritamtours.in",
-    "phoneDisplay": "+91 7083184709",
-    "phoneE164": "+917083184709",
-    "phoneJsonLd": "+91-7083184709",
+    "phoneDisplay": "+91 9022009191",
+    "phoneE164": "+919022009191",
+    "phoneJsonLd": "+91-9022009191",
     "whatsapp": "917083184709",
     "gbpUrl": null,
     "mapsUrl": null,
+    "address": {
+      "street": "Kolhapur Central Bus Stand (KBS), Station Road, Shahupuri",
+      "city": "Kolhapur",
+      "postalCode": "416003"
+    },
     "email": null,
     "social": []
   },
@@ -251,7 +256,7 @@
     {
       "id": "change-cancel",
       "q": "How do I change or cancel an enquiry?",
-      "a": "Reply in the same WhatsApp chat, or call us on +91 7083184709.",
+      "a": "Reply in the same WhatsApp chat, or call us on +91 9022009191.",
       "ownerApproved": false
     },
     {
