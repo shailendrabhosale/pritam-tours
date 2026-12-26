@@ -58,7 +58,7 @@ const website = {
           moods.map((m) => (
             <label class="mood-chip cursor-pointer">
               <input type="radio" name="mood" value={m.id} checked={m.id === 'all'} class="peer sr-only" />
-              <span class="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/10 px-4 font-semibold ring-1 ring-white/25 transition-colors duration-200 peer-checked:bg-sun peer-checked:text-plum peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink hover:bg-white/20">
+              <span class="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/10 px-4 font-semibold ring-1 ring-white/25 transition-colors duration-200 peer-checked:bg-sun peer-checked:text-plum peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink hover:bg-white/20 peer-checked:hover:bg-sun">
                 {m.label}
                 <span class="rounded-full bg-plum/40 px-2 text-xs">{moodCount(m.id)}</span>
               </span>

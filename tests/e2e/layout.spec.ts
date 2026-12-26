@@ -132,8 +132,9 @@ test('scroll-linked animations run and follow the page scroll', async ({ page, i
     ['.scroll-progress', '.scroll-1', '.ribbon-left', ...art],
   );
   expect(names).not.toContain('none');
-  // Phones: the hero strip rises as it scrolls in (desktop's hero layers use the root scroller instead).
-  for (const selector of ['.ribbon-left', ...art, ...(isMobile ? ['.hero-strip .scroll-1'] : [])]) {
+  // The hero sun moves as the scenery scrolls in, at every width. The hills do so on phones only: on wider
+  // screens they wait until the strip is on its way out.
+  for (const selector of ['.ribbon-left', '.scroll-sun', ...art, ...(isMobile ? ['.hero-strip .scroll-1'] : [])]) {
     const progressWhenTopAt = (share: number) =>
       page.evaluate(
         async ([sel, at]) => {
