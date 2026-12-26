@@ -138,7 +138,7 @@ test('SEO files: robots, sitemap, canonical and JSON-LD', async ({ page, request
   expect(ld['@graph'][0]).toEqual({
     '@type': 'TravelAgency',
     name: 'Pritam Tours and Travels',
-    alternateName: ['Pritam Tours', 'Pritam Cabs'],
+    alternateName: ['Pritam Tours & Travels', 'Pritam Tours', 'Pritam Cabs'],
     url: 'https://pritamtours.in/',
     telephone: '+91-9022009191',
     address: {
@@ -148,17 +148,19 @@ test('SEO files: robots, sitemap, canonical and JSON-LD', async ({ page, request
       postalCode: '416003',
       addressCountry: 'IN',
     },
+    employee: { '@type': 'Person', name: 'Pritam Nikam', jobTitle: 'Owner' },
   });
 });
 
 test('home page gives Google the site name and the other names people search for (P27)', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveTitle('Pritam Tours and Travels | Pritam Cabs, Kolhapur');
+  await expect(page.locator('#contact')).toContainText('Owner: Pritam Nikam');
   const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
   expect(ld['@graph'][1]).toEqual({
     '@type': 'WebSite',
     name: 'Pritam Tours and Travels',
-    alternateName: ['Pritam Tours', 'Pritam Cabs'],
+    alternateName: ['Pritam Tours & Travels', 'Pritam Tours', 'Pritam Cabs'],
     url: 'https://pritamtours.in/',
   });
 });

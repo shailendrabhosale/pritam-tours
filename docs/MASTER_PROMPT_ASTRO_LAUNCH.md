@@ -52,7 +52,8 @@ The site turns a visitor on mobile data into a WhatsApp enquiry to the owner in 
 | Fact | Value |
 |---|---|
 | Business name | Pritam Tours and Travels |
-| Other names people search for | Pritam Tours · Pritam Cabs (given 2026-12-26, P27) |
+| Other names people search for | Pritam Tours & Travels · Pritam Tours · Pritam Cabs (given 2026-12-26, P27, P29) |
+| Owner | Pritam Nikam (given 2026-12-26, may be shown on the site, P29) |
 | Domain | pritamtours.in (canonical origin `https://pritamtours.in`; www → apex 301) |
 | Public phone (calls) | `+91 9022009191` (display) · `tel:+919022009191` (changed 2026-12-26, DECISIONS P26; was `+91 7083184709`) |
 | Address | Kolhapur Central Bus Stand (KBS), Station Road, Shahupuri, Kolhapur – 416003 (given 2026-12-26, P26) |
