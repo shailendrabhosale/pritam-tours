@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
-/* Sunset theme (DECISIONS P17). Every text/background pair is measured in tests/unit/contrast.test.ts.
-   Names kept from §6.2 so components stay semantic: cream = page, paper = card, ink = main text. */
+/* Sunset colours (DECISIONS P17) on dark craft paper with art-book doodles (P24). Every text/background pair is
+   measured in tests/unit/contrast.test.ts. Names kept from §6.2 so components stay semantic: cream = page,
+   paper = card, ink = main text. */
 @theme {
   --color-cream: #1a0a26; /* page: plum night */
   --color-paper: #2a1240; /* cards */
@@ -88,8 +89,10 @@
       scroll-padding-top: 5.5rem;
     }
   }
+  /* The page is dark craft paper: grain over a wallpaper of travel doodles (src/styles/paper/, inlined by Vite). */
   body {
     @apply bg-cream font-body text-ink antialiased;
+    background-image: url("./paper/grain.svg"), url("./paper/wallpaper.svg");
     font-size: 1rem;
     line-height: 1.6;
   }
@@ -166,9 +169,62 @@
     content: "";
     @apply size-4 animate-spin rounded-full border-2 border-white/40 border-t-white;
   }
+  /* Cards are paper too, with the plainer doodles; destination cards draw their own (Doodles.astro). */
   .card {
     @apply rounded-(--radius-card) bg-paper ring-1 ring-white/10;
+    background-image: url("./paper/grain.svg"), url("./paper/plain.svg");
     box-shadow: 0 1px 0 rgb(0 0 0 / 0.2), 0 12px 32px -16px rgb(0 0 0 / 0.5);
+  }
+  .card:has(> .media) {
+    background-image: url("./paper/grain.svg");
+  }
+  .grain {
+    background-image: url("./paper/grain.svg");
+  }
+  /* Light paper (vehicle panels, contact band): grain plus the plainer doodles in plum ink. */
+  .grain-ink {
+    background-image: url("./paper/grain.svg"), url("./paper/plain-ink.svg");
+  }
+  /* A section on a sheet of purple paper, torn along its top and bottom edges. */
+  .sheet {
+    position: relative;
+    background: url("./paper/grain.svg") var(--color-deep);
+  }
+  .sheet::before, .sheet::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    height: 14px;
+    background: inherit;
+    -webkit-mask: url("./paper/torn.svg") 0 0 / 240px 14px repeat-x;
+    mask: url("./paper/torn.svg") 0 0 / 240px 14px repeat-x;
+    pointer-events: none;
+  }
+  .sheet::before {
+    bottom: calc(100% - 1px);
+  }
+  .sheet::after {
+    top: calc(100% - 1px);
+    scale: 1 -1;
+  }
+  /* The footer ends the page: no torn edge below it. */
+  .sheet-end::after {
+    content: none;
+  }
+  /* A strip of coloured paper torn along both long edges (the ribbon). */
+  .torn-strip {
+    -webkit-mask:
+      url("./paper/torn.svg") 0 0 / 240px 14px repeat-x,
+      url("./paper/torn-b.svg") 0 100% / 240px 14px repeat-x,
+      linear-gradient(#000 0 0) 0 13px / 100% calc(100% - 26px) no-repeat;
+    mask:
+      url("./paper/torn.svg") 0 0 / 240px 14px repeat-x,
+      url("./paper/torn-b.svg") 0 100% / 240px 14px repeat-x,
+      linear-gradient(#000 0 0) 0 13px / 100% calc(100% - 26px) no-repeat;
+  }
+  /* Doodles behind a destination card's text (contrast.test "doodle"). */
+  .doodles {
+    opacity: 0.2;
   }
   .lift {
     transition: transform 300ms var(--ease-out-soft), box-shadow 300ms var(--ease-out-soft);
@@ -185,13 +241,32 @@
   .eyebrow {
     @apply text-sm font-semibold uppercase tracking-wider text-muted;
   }
-  /* Small pill above section titles. */
+  /* Labels are strips of paper tape with torn ends: the kicker above section titles, the region on a card. */
+  .kicker, .media-tag {
+    clip-path: polygon(0 0, 100% 0, calc(100% - 3px) 30%, 100% 55%, calc(100% - 3px) 80%, 100% 100%, 0 100%, 3px 70%, 0 45%, 3px 20%);
+  }
   .kicker {
-    @apply inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm font-semibold tracking-wide text-ink ring-1 ring-white/25 backdrop-blur-sm;
+    @apply inline-flex items-center gap-2 px-4 py-1 text-sm font-semibold tracking-wide text-plum;
+    background: url("./paper/grain.svg") var(--color-sun);
+    rotate: -1.5deg;
   }
   .kicker::before {
     content: "";
-    @apply size-2 rounded-full bg-sun;
+    @apply size-2 rounded-full bg-plum;
+  }
+  /* A wobbly chalk underline under section titles. */
+  .section-title::after {
+    content: "";
+    display: block;
+    width: 5.25rem;
+    height: 0.625rem;
+    margin-top: 0.5rem;
+    background: var(--color-sun);
+    -webkit-mask: url("./paper/squiggle.svg") 0 0 / 100% 100% no-repeat;
+    mask: url("./paper/squiggle.svg") 0 0 / 100% 100% no-repeat;
+  }
+  .on-light .section-title::after {
+    background: var(--color-plum);
   }
   /* Frosted glass panel over the sunset (hero form). */
   .glass {
@@ -219,13 +294,19 @@
     @apply absolute inset-0 size-full object-cover;
     transition: transform 500ms var(--ease-out-soft);
   }
+  /* Until photos arrive, the illustrated scenes read as cut paper: each layer casts a small shadow on the one behind. */
+  .media > svg > :not(rect) {
+    filter: drop-shadow(0 -2px 2px rgb(18 6 27 / 0.3));
+  }
   @media (hover: hover) {
     .lift:hover .media > svg, .lift:hover .media img {
       transform: scale(1.06);
     }
   }
   .media-tag {
-    @apply absolute top-3 left-3 z-10 rounded-full bg-plum/80 px-3 py-1 text-xs font-semibold text-ink backdrop-blur-sm;
+    @apply absolute top-3 left-3 z-10 px-3.5 py-1 text-xs font-bold text-plum;
+    background: rgb(255 214 165 / 0.92); /* sand tape */
+    rotate: -3deg;
   }
   .section-title {
     @apply text-[clamp(1.9rem,1.3rem+2.4vw,3rem)];
@@ -355,42 +436,27 @@
    The resting state of every element is its visible state, so reduced motion (global kill switch above),
    no JS, print and browsers without scroll timelines all get the finished layout. */
 
-/* Hero: sunset over the coast. Text sits on the dark upper part of the gradient. */
-.hero-sunset {
-  background: linear-gradient(
-    180deg,
-    var(--color-night) 0%,
-    var(--color-deep) 26%,
-    var(--color-lagoon) 46%,
-    #a3236b 60%,
-    #e8485f 72%,
-    var(--color-orange) 84%,
-    var(--color-mango) 100%
-  );
-}
+/* Hero: a paper-cut sunset over the coast. The text sits on the plain paper above the scenery strip. */
 .on-dark .card :focus-visible {
   outline-color: var(--color-ink);
 }
+/* A paper sun: a disc with an offset second disc cut behind it and a chalk ring of rays. */
 .hero-orb {
   @apply absolute rounded-full;
-  background: radial-gradient(circle at 40% 40%, #fff1b0, var(--color-sun) 55%, #ff9a3d);
-  box-shadow: 0 0 120px 30px rgb(255 92 138 / 0.45);
+  background: url("./paper/grain.svg") var(--color-sun);
+  box-shadow: 0.4rem 0.5rem 0 var(--color-orange);
 }
-.hero-orb.striped {
-  background: linear-gradient(180deg, #fff1a8 0%, var(--color-sun) 35%, var(--color-orange) 70%, var(--color-pink) 100%);
-  -webkit-mask-image: linear-gradient(180deg, #000 52%, transparent 52% 57%, #000 57% 66%, transparent 66% 71%, #000 71% 79%, transparent 79% 84%, #000 84%);
-  mask-image: linear-gradient(180deg, #000 52%, transparent 52% 57%, #000 57% 66%, transparent 66% 71%, #000 71% 79%, transparent 79% 84%, #000 84%);
-}
-/* Sunset-lit haze. The clouds drift behind the H1 and kicker, so they stay faint: opacity on the whole
-   cloud (not an rgba fill) keeps the overlap with ::before from doubling up (contrast.test "cloud"). */
-.cloud {
-  @apply absolute h-8 w-28 rounded-full;
-  background: var(--color-sky-top);
-  opacity: 0.22;
-}
-.cloud::before {
+.hero-orb::after {
   content: "";
-  @apply absolute -top-4 left-5 size-12 rounded-full bg-inherit;
+  position: absolute;
+  inset: -16%;
+  border: 3px dashed rgb(255 241 176 / 0.55);
+  border-radius: inherit;
+}
+/* Chalk-outline clouds drift behind the H1 and kicker, so they stay faint (contrast.test "cloud"). */
+.cloud {
+  @apply absolute w-28 text-sky-top;
+  opacity: 0.35;
 }
 .art-route {
   stroke-dasharray: 12 14;

@@ -11,7 +11,7 @@ interface Props {
 const { formHref } = Astro.props;
 ---
 
-<section id="vehicles" class="on-dark scroll-mt-4 bg-linear-to-b from-night via-deep to-cream py-12 text-white sm:py-14" aria-labelledby="vehicles-title">
+<section id="vehicles" class="on-dark scroll-mt-4 py-12 text-white sm:py-14" aria-labelledby="vehicles-title">
   <div class="wrap">
     <p class="kicker">5 to 50 seats</p>
     <h2 id="vehicles-title" class="reveal-title section-title mt-3 text-white">Vehicle options</h2>
@@ -20,7 +20,7 @@ const { formHref } = Astro.props;
       {
         vehicleCategories.map((v) => (
           <li class="card lift reveal group relative flex flex-col p-6 text-ink" data-tilt>
-            <div class="overflow-hidden rounded-2xl bg-linear-to-b from-sky-top via-sand to-mango px-4 pt-4 pb-2">
+            <div class="overflow-hidden rounded-2xl grain-ink bg-sand px-4 pt-4 pb-2">
               {v.art && <VehicleArt kind={v.art} class="drive-in mx-auto h-auto w-full max-w-56 group-hover:animate-suspension" />}
             </div>
             <h3 class="mt-4 text-2xl">{v.label}</h3>
