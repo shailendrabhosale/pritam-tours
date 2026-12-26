@@ -10,6 +10,11 @@ ErrorDocument 404 /404.html
   # www → apex, keeping the path and query (staging. and other subdomains are untouched).
   RewriteCond %{HTTP_HOST} ^www\.pritamtours\.in$ [NC]
   RewriteRule ^ https://pritamtours.in%{REQUEST_URI} [R=301,L]
+  # pritamcabs.in, once parked on this website (DECISIONS P27) → this home page. ACME stays reachable, so the
+  # new domain can get its certificate.
+  RewriteCond %{HTTP_HOST} ^(www\.)?pritamcabs\.in$ [NC]
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteRule ^ https://pritamtours.in/ [R=301,L]
 </IfModule>
 
 # Never serve dotfiles or dot-directories anywhere in the path (except ACME's .well-known), docs, SQL,

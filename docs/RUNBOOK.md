@@ -119,3 +119,9 @@ The **Manual** rows are step by step in [MANUAL_CHECKS.md](MANUAL_CHECKS.md), wi
 | Direct "WhatsApp us" links | Placement-tagged greeting; check-dist fails any untagged `wa.me` link; e2e `every wa.me link and CTA on … carries an allowed placement`. Explained to the owner in OWNER_GUIDE.md |
 | Prefill after typing | e2e `a CTA never overwrites a field outside its own target`, `destination card … warns of the trip change` |
 | Sticky bar vs content / home indicator | `padding-bottom: calc(4.25rem + env(safe-area-inset-bottom))`; e2e `never covers the footer`, `hidden over the hero and form`. **Manual on iPhone (home indicator)** |
+
+## 9. pritamcabs.in, once bought (P27)
+
+1. hPanel → Websites → pritamtours.in → Domains → **Parked domains**: add `pritamcabs.in`. Don't create a second website for it.
+2. Point its DNS at this website if needed, then install its SSL.
+3. `curl -sI https://pritamcabs.in/` must answer 301 to `https://pritamtours.in/`.

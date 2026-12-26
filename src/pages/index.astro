@@ -15,20 +15,28 @@ import GbpBlock from '../components/GbpBlock.astro';
 import ContactBand from '../components/ContactBand.astro';
 import JsonLd from '../components/JsonLd.astro';
 import Icon from '../components/Icon.astro';
-import { catalog, moodOf, moods } from '../lib/catalog';
+import { business, catalog, moodOf, moods } from '../lib/catalog';
 
 const moodCount = (id: string) =>
   id === 'all' ? catalog.destinations.length : catalog.destinations.filter((d) => moodOf(d.theme) === id).length;
 
 const formHref = '#enquiry';
+
+// Google reads its site name from this node, on the home page only (P27).
+const website = {
+  '@type': 'WebSite',
+  name: business.name,
+  alternateName: business.alternateNames,
+  url: new URL('/', Astro.site).href,
+};
 ---
 
 <Base
-  title="Hill stations, beaches & getaways | Pritam Tours and Travels"
-  description="Getaways to hill stations, Konkan beaches, temple towns and Goa: round trips, one-way drops and sightseeing by car, Tempo Traveller or bus."
+  title="Pritam Tours and Travels | Pritam Cabs, Kolhapur"
+  description="Pritam Tours and Travels (Pritam Cabs), Kolhapur: round trips, one-way drops and sightseeing by car, Tempo Traveller or bus. Send your trip for a personal quote."
   hasForm
 >
-  <JsonLd slot="head" />
+  <JsonLd slot="head" extra={[website]} />
   <Hero><EnquiryForm /></Hero>
   <TrustStrip />
   <DestinationRibbon />
