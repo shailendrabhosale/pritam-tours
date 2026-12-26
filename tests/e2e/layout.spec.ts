@@ -96,12 +96,15 @@ test('phone hero shows the scenery strip below the form, not behind it', async (
 test('scroll-linked animations run and follow the page scroll', async ({ page, isMobile }) => {
   await page.goto('/');
   test.skip(!(await page.evaluate(() => CSS.supports('animation-timeline: scroll()'))), 'no scroll-driven animations here');
-  const names = await page.evaluate(() =>
-    ['.scroll-progress', '.scroll-1', '.ribbon-left', '.media > svg'].map((s) => getComputedStyle(document.querySelector(s)!).animationName),
+  // Only drawn card art pans; a destination with a photo has none, and currently all 17 do.
+  const art = (await page.locator('.media > svg').count()) ? ['.media > svg'] : [];
+  const names = await page.evaluate(
+    (selectors) => selectors.map((s) => getComputedStyle(document.querySelector(s)!).animationName),
+    ['.scroll-progress', '.scroll-1', '.ribbon-left', ...art],
   );
   expect(names).not.toContain('none');
   // Phones: the hero strip rises as it scrolls in (desktop's hero layers use the root scroller instead).
-  for (const selector of ['.ribbon-left', '.media > svg', ...(isMobile ? ['.hero-strip .scroll-1'] : [])]) {
+  for (const selector of ['.ribbon-left', ...art, ...(isMobile ? ['.hero-strip .scroll-1'] : [])]) {
     const progressWhenTopAt = (share: number) =>
       page.evaluate(
         async ([sel, at]) => {

@@ -1,0 +1,40 @@
+---
+// Doodle wallpaper behind a destination card's text (DECISIONS P24): the destination's own chalk motifs
+// (lib/doodles.ts), tiled at their drawn size so any card size gets the same density. Faint (.doodles in
+// global.css, contrast.test "doodle"); decorative only.
+import { motifs, themeMotifs } from '../lib/doodles';
+import { moodOf, type ArtTheme } from '../lib/catalog';
+
+interface Props {
+  theme: ArtTheme;
+  /** Unique in the page: the pattern is referenced by id. */
+  id: string;
+}
+const { theme, id } = Astro.props;
+
+const inks = {
+  hills: ['#ffd34f', '#ffb347', '#c3a6ff'],
+  beaches: ['#ffb3c7', '#ffd34f', '#c3a6ff'],
+  temples: ['#ffb347', '#ffd34f', '#ff7a59'],
+  cities: ['#ff5c8a', '#ffd34f', '#c3a6ff'],
+}[moodOf(theme)];
+// Five spots in a 200 × 150 tile: x, y, rotation, scale.
+const spots: [number, number, number, number][] = [
+  [12, 10, -10, 1.1], [104, 16, 8, 0.95], [52, 72, 6, 1.15], [142, 88, -8, 0.9], [8, 116, 0, 0.6],
+];
+const tile = themeMotifs[theme]
+  .map((m, i) => {
+    const [x, y, r, s] = spots[i];
+    return `<path transform="translate(${x} ${y}) scale(${s}) rotate(${r} 16 16)" stroke="${inks[i % inks.length]}" d="${motifs[m]}"/>`;
+  })
+  .join('');
+---
+
+<svg class="doodles pointer-events-none absolute inset-0 -z-10 size-full" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id={id} width="200" height="150" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" set:html={tile} />
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill={`url(#${id})`} />
+</svg>
