@@ -1,7 +1,8 @@
 {
   "business": {
     "name": "Pritam Tours and Travels",
-    "alternateNames": ["Pritam Tours", "Pritam Cabs"],
+    "alternateNames": ["Pritam Tours & Travels", "Pritam Tours", "Pritam Cabs"],
+    "owner": { "name": "Pritam Nikam", "role": "Owner" },
     "origin": "https://pritamtours.in",
     "phoneDisplay": "+91 9022009191",
     "phoneE164": "+919022009191",

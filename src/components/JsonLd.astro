@@ -21,6 +21,7 @@ if (business.address) {
   const { street, city, postalCode } = business.address;
   agency.address = { '@type': 'PostalAddress', streetAddress: street, addressLocality: city, postalCode, addressCountry: 'IN' };
 }
+if (business.owner) agency.employee = { '@type': 'Person', name: business.owner.name, jobTitle: business.owner.role };
 if (sameAs.length) agency.sameAs = sameAs;
 const graph = { '@context': 'https://schema.org', '@graph': [agency, ...extra] };
 // Escape "<" so no catalog string can close the script element.

@@ -27,7 +27,8 @@ describe.each([
   it('has the §2 business facts', () => {
     expect(c.business).toMatchObject({
       name: 'Pritam Tours and Travels',
-      alternateNames: ['Pritam Tours', 'Pritam Cabs'],
+      alternateNames: ['Pritam Tours & Travels', 'Pritam Tours', 'Pritam Cabs'],
+      owner: { name: 'Pritam Nikam', role: 'Owner' },
       origin: 'https://pritamtours.in',
       phoneE164: '+919022009191',
       whatsapp: '917083184709',

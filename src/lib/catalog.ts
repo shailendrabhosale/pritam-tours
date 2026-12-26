@@ -25,7 +25,7 @@ export interface Business {
   address: { street: string; city: string; postalCode: string } | null;
   email: string | null;
   social: { label: string; url: string }[];
-  /** Named beside the hero headline, with the photo in src/assets/owner.*. */
+  /** Named in the contact band and the JSON-LD (P29), and beside the hero headline once src/assets/owner.* exists. */
   owner?: { name: string; role: string };
 }
 export interface TripType { id: TripTypeId; label: string; title: string; blurb: string; cta: string }
